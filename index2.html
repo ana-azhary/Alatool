@@ -5,10 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f6fbf">
 <title>ALATOOL EXPRESS — แบบฟอร์มรับข้อมูลผู้ใช้บริการ</title>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>
   :root {
-    /* === โทนน้ำเงินฟ้า (เหมือน index.html) === */
     --primary: #0f6fbf;
     --primary-dark: #0a4f8a;
     --primary-light: #42a5f5;
@@ -45,7 +43,7 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* ===== TRUST BAR (โทนน้ำเงินเข้ม) ===== */
+  /* ===== TRUST BAR ===== */
   .trust-bar {
     background: linear-gradient(135deg, var(--primary-dark), var(--primary));
     color: rgba(255,255,255,.92);
@@ -60,11 +58,11 @@
   }
   .trust-bar svg { width: 13px; height: 13px; stroke: #fff; fill: none; stroke-width: 2.2; opacity:.9; }
 
-  /* ===== HEADER (gradient ฟ้าเหมือน index.html) ===== */
+  /* ===== HEADER (ปรับปรุงโลโก้) ===== */
   .app-header {
     background: linear-gradient(135deg, #0f6fbf, #42a5f5);
     color: #fff;
-    padding: 20px 20px 26px;
+    padding: 22px 20px 26px;
     border-radius: 0 0 24px 24px;
     position: relative;
     overflow: hidden;
@@ -76,22 +74,77 @@
     width: 200px; height:200px;
     border:2px solid rgba(255,255,255,.18);
     border-radius:50%;
+    pointer-events: none;
   }
-  .brand-row { display:flex; align-items:center; gap:10px; margin-bottom:14px; position:relative; z-index:1; }
+  .app-header::before {
+    content:'';
+    position:absolute; left:-60px; bottom:-80px;
+    width: 180px; height:180px;
+    background: radial-gradient(circle, rgba(255,255,255,.06), transparent 70%);
+    border-radius:50%;
+    pointer-events: none;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    position: relative;
+    z-index: 1;
+  }
   .brand-mark {
-    width: 38px; height: 38px;
-    border-radius: 11px;
-    background: rgba(255,255,255,.2);
-    border: 1.5px solid rgba(255,255,255,.35);
-    display:flex; align-items:center; justify-content:center;
-    font-weight: 800; font-size: 15px; color: #fff;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, rgba(255,255,255,.32), rgba(255,255,255,.14));
+    border: 1.5px solid rgba(255,255,255,.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.3);
+    position: relative;
+    overflow: hidden;
   }
-  .brand-text { line-height:1.15; }
-  .brand-text .alatool { font-weight: 800; font-size: 16px; letter-spacing: .3px; }
+  .brand-mark::before {
+    content:'';
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 50px; height: 50px;
+    background: radial-gradient(circle, rgba(255,255,255,.35), transparent 70%);
+    border-radius: 50%;
+  }
+  .brand-mark svg {
+    width: 24px;
+    height: 24px;
+    stroke: #fff;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    position: relative;
+    z-index: 1;
+  }
+  .brand-text {
+    line-height: 1.05;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .brand-text .alatool {
+    font-weight: 900;
+    font-size: 17px;
+    letter-spacing: 1.2px;
+    color: #fff;
+  }
   .brand-text .express {
-    font-size: 9px; font-weight: 700;
-    letter-spacing: 3px; color: rgba(255,255,255,.85); text-transform: uppercase;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 4.5px;
+    color: rgba(255,255,255,.9);
+    text-transform: uppercase;
+    margin-top: 4px;
   }
   .header-back {
     margin-left: auto;
@@ -108,11 +161,24 @@
     text-decoration: none;
     white-space: nowrap;
     transition: background .15s, transform .1s;
+    flex-shrink: 0;
   }
   .header-back:active { transform: scale(.96); }
   .header-back svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.4; }
-  .header-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; position:relative; z-index:1; }
-  .header-sub { font-size: 12.5px; color: rgba(255,255,255,.9); position:relative; z-index:1; line-height:1.5; }
+  .header-title {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 4px;
+    position: relative;
+    z-index: 1;
+  }
+  .header-sub {
+    font-size: 12.5px;
+    color: rgba(255,255,255,.9);
+    position: relative;
+    z-index: 1;
+    line-height: 1.5;
+  }
 
   /* ===== PROGRESS ===== */
   .progress-wrap {
@@ -666,58 +732,6 @@
     letter-spacing: .3px;
   }
 
-  /* ===== TURNSTILE ===== */
-  #turnstile-wrap {
-    display: flex;
-    justify-content: center;
-    padding: 12px 0 4px;
-    min-height: 65px;
-    align-items: center;
-  }
-  .svc-loading {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 14px;
-    background: var(--border-soft);
-    border-radius: 10px;
-    font-size: .75rem;
-    color: var(--text-mute);
-    font-weight: 600;
-  }
-  .svc-loading .spinner {
-    width: 14px; height: 14px;
-    border: 2px solid #cbd5e1;
-    border-top-color: var(--primary);
-    border-radius: 50%;
-    animation: spin .8s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .svc-fallback {
-    padding: 12px 14px;
-    background: rgba(245,158,11,.1);
-    border: 1px solid rgba(245,158,11,.3);
-    border-radius: 10px;
-    font-size: .75rem;
-    color: #92400e;
-    line-height: 1.5;
-    width: 100%;
-  }
-  .svc-fallback strong { display: block; margin-bottom: 6px; font-weight: 800; color: var(--warning-deep); }
-  .svc-fallback ul { margin: 6px 0 0; padding-left: 18px; }
-  .svc-fallback li { margin: 2px 0; }
-  .svc-fallback .retry-btn {
-    margin-top: 8px;
-    padding: 7px 14px;
-    background: var(--primary);
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    font-weight: 700;
-    font-size: .75rem;
-    cursor: pointer;
-  }
-
   /* ===== SUCCESS ===== */
   .success-screen {
     text-align: center;
@@ -848,6 +862,7 @@
     border-radius: 50%;
     animation: spin .7s linear infinite;
   }
+  @keyframes spin { to { transform: rotate(360deg); } }
   .btn-submit {
     background: linear-gradient(135deg, var(--success), var(--primary));
     box-shadow: 0 6px 18px rgba(16,185,129,.35);
@@ -915,10 +930,15 @@
   ข้อมูลเข้ารหัส SSL · ปลอดภัยตาม PDPA · ไม่เปิดเผยต่อบุคคลที่สาม
 </div>
 
-<!-- ===== HEADER ===== -->
+<!-- ===== HEADER (โลโก้ใหม่) ===== -->
 <header class="app-header">
   <div class="brand-row">
-    <div class="brand-mark">AE</div>
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24">
+        <line x1="22" y1="2" x2="11" y2="13"/>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+      </svg>
+    </div>
     <div class="brand-text">
       <div class="alatool">ALATOOL</div>
       <div class="express">EXPRESS</div>
@@ -1055,6 +1075,7 @@
       <div class="field">
         <label class="field-label" for="grad_year">
           <span>ปีที่จบ (พ.ศ.) <span class="req">*</span></span>
+          <span class="hint">เช่น 2569 = ค.ศ. 2026</span>
         </label>
         <div class="input-wrap">
           <input type="text" id="grad_year" placeholder="เช่น 2569" inputmode="numeric" maxlength="4" data-field>
@@ -1065,9 +1086,12 @@
     </div>
 
     <div class="card">
-      <div class="field-label" style="margin-bottom:10px;">
-        <span>รหัสนักศึกษา + ปีการศึกษา <span class="req">*</span></span>
-        <span class="hint">ตัวอย่าง: 2799 (2018–19)</span>
+      <div class="field-label" style="margin-bottom:6px;">
+        <span>รหัสนักศึกษา + ปีการศึกษา (พ.ศ.) <span class="req">*</span></span>
+      </div>
+      <div class="field-help" style="margin-bottom:12px;">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        ใช้ พ.ศ. เป็นหลัก · ตัวอย่าง: 2799 (2561-62 = ค.ศ. 2018-19)
       </div>
 
       <div class="year-group">
@@ -1077,7 +1101,7 @@
             <input type="text" id="sid1" placeholder="รหัส เช่น 2799" inputmode="numeric" maxlength="6" data-field>
           </div>
           <div class="input-wrap">
-            <input type="text" id="y1" placeholder="ปี เช่น 2018-19" data-field>
+            <input type="text" id="y1" placeholder="เช่น 2561-62" data-field>
           </div>
         </div>
       </div>
@@ -1089,7 +1113,7 @@
             <input type="text" id="sid2" placeholder="รหัส เช่น 2799" inputmode="numeric" maxlength="6" data-field>
           </div>
           <div class="input-wrap">
-            <input type="text" id="y2" placeholder="ปี เช่น 2019-20" data-field>
+            <input type="text" id="y2" placeholder="เช่น 2562-63" data-field>
           </div>
         </div>
       </div>
@@ -1101,7 +1125,7 @@
             <input type="text" id="sid3" placeholder="รหัส เช่น 2799" inputmode="numeric" maxlength="6" data-field>
           </div>
           <div class="input-wrap">
-            <input type="text" id="y3" placeholder="ปี เช่น 2020-21" data-field>
+            <input type="text" id="y3" placeholder="เช่น 2563-64" data-field>
           </div>
         </div>
       </div>
@@ -1113,7 +1137,7 @@
             <input type="text" id="sid4" placeholder="รหัส เช่น 2799" inputmode="numeric" maxlength="6" data-field>
           </div>
           <div class="input-wrap">
-            <input type="text" id="y4" placeholder="ปี เช่น 2021-22" data-field>
+            <input type="text" id="y4" placeholder="เช่น 2564-65" data-field>
           </div>
         </div>
       </div>
@@ -1270,21 +1294,12 @@
     </div>
   </section>
 
-  <!-- ========== STEP 5: REVIEW ========== -->
+  <!-- ========== STEP 5: REVIEW (ไม่มี Turnstile) ========== -->
   <section class="step-panel" data-step="5">
     <div class="section-title"><span class="num">✓</span> ตรวจสอบข้อมูล</div>
     <div class="section-sub">โปรดตรวจสอบความถูกต้องก่อนยืนยันการส่งข้อมูล</div>
 
     <div id="reviewContent"></div>
-
-    <div class="card" style="margin-top:16px;">
-      <div class="field-label" style="margin-bottom:8px;">
-        <span>ยืนยันตัวตน (Turnstile) <span class="req">*</span></span>
-      </div>
-      <div id="turnstile-wrap">
-        <div class="svc-loading"><div class="spinner"></div> กำลังโหลด Turnstile...</div>
-      </div>
-    </div>
 
     <div class="security-notice" style="margin-top:16px;">
       <div class="icon">
@@ -1351,18 +1366,14 @@
 
 <script>
 /* =============================================================
-   ALATOOL EXPRESS — Form Controller
+   ALATOOL EXPRESS — Form Controller v2.1
    - Multi-step form (5 ขั้น + success)
-   - Validate ทุก field
-   - Auto-save ด้วย localStorage
-   - Drag & drop / click upload
-   - Turnstile
-   - Submit → Cloudflare Worker
+   - ไม่มี Turnstile
+   - ปีการศึกษาเป็น พ.ศ. เป็นหลัก
    ============================================================= */
 
 var CONFIG = {
   API_BASE: "https://alatool2027.bangcairot.workers.dev",
-  TURNSTILE_SITE_KEY: "0x4AAAAAAGU1jgRsQHVrtdCU",
   MAX_FILE_MB: 5
 };
 
@@ -1371,9 +1382,7 @@ var currentStep = 1;
 var formData = {};
 var filesData = {};
 var autosaveTimer = null;
-var turnstile = { token: "", failed: false, rendered: false };
 
-/* ===== Upload specs ===== */
 var UPLOAD_ITEMS = [
   { id: 'u1', num: 1, title: 'ใบอีซอล', hint: 'ใบที่ตันซีกให้ตอนสมัครแรก', sub: null, required: true },
   { id: 'u2', num: 2, title: 'หน้าพาสปอร์ต', hint: 'ถ่ายให้ชัดเจน', sub: 'ถ้าทำเล่มใหม่ระหว่างเรียน → แนบเล่มเก่าด้วย', required: true },
@@ -1384,7 +1393,6 @@ var UPLOAD_ITEMS = [
   { id: 'u7', num: 7, title: 'ชาฮาดะห์มีล้าด', hint: 'ขอได้ที่สถานทูตไทย', sub: 'ต้องมีตรากระทรวงต่างประเทศ (คอรีจี)', required: true }
 ];
 
-/* ===== DOM Helpers ===== */
 function $(id) { return document.getElementById(id); }
 function $$(sel) { return document.querySelectorAll(sel); }
 function escapeHtml(s) {
@@ -1401,7 +1409,6 @@ function showToast(msg, type) {
   t._timer = setTimeout(function() { t.className = 'toast'; }, 2600);
 }
 
-/* ===== PROGRESS ===== */
 function updateProgress() {
   var isSuccess = currentStep === 'success';
   var stepNum = isSuccess ? TOTAL_STEPS : currentStep;
@@ -1421,7 +1428,6 @@ function updateProgress() {
   });
 }
 
-/* ===== NAVIGATION ===== */
 function showStep(step) {
   $$('.step-panel').forEach(function(p) { p.classList.remove('active'); });
   var panel = document.querySelector('.step-panel[data-step="' + step + '"]');
@@ -1478,7 +1484,6 @@ function goNext() {
   }
 }
 
-/* ===== VALIDATION ===== */
 function validateStep(step) {
   var ok = true;
   clearErrors();
@@ -1517,12 +1522,6 @@ function validateStep(step) {
       ok = false;
     }
   }
-  if (step === 5) {
-    if (!turnstile.token && !turnstile.failed) {
-      showToast('กรุณายืนยัน Turnstile ก่อนส่ง', 'error');
-      ok = false;
-    }
-  }
   return ok;
 }
 
@@ -1554,7 +1553,6 @@ function clearErrors() {
     .forEach(function(el) { el.classList.remove('error'); });
 }
 
-/* ===== BUILD UPLOADS ===== */
 function buildUploads() {
   var container = $('uploadContainer');
   var html = '';
@@ -1640,7 +1638,6 @@ function removeFile(uploadId) {
   saveDraft();
 }
 
-/* ===== REVIEW ===== */
 function renderReview() {
   collectAllFields();
   var d = formData;
@@ -1653,7 +1650,7 @@ function renderReview() {
     ]},
     { title: '🎓 การศึกษา', rows: [
       ['คณะ', d.faculty],
-      ['ปีที่จบ', d.grad_year],
+      ['ปีที่จบ (พ.ศ.)', d.grad_year],
       ['รหัสปี 1', (d.sid1 || '') + (d.y1 ? ' (' + d.y1 + ')' : '')],
       ['รหัสปี 2', (d.sid2 || '') + (d.y2 ? ' (' + d.y2 + ')' : '')],
       ['รหัสปี 3', (d.sid3 || '') + (d.y3 ? ' (' + d.y3 + ')' : '')],
@@ -1683,89 +1680,8 @@ function renderReview() {
   }).join('');
 
   $('reviewContent').innerHTML = html;
-
-  // Turnstile (render ครั้งแรกเมื่อเข้า step 5)
-  startTurnstile();
 }
 
-/* ===== TURNSTILE ===== */
-function startTurnstile() {
-  if (turnstile.rendered) return;
-  var wrap = $('turnstile-wrap');
-  if (!wrap) return;
-
-  wrap.innerHTML = '<div class="svc-loading"><div class="spinner"></div> กำลังโหลด Turnstile...</div>';
-
-  var elapsed = 0;
-  var check = setInterval(function() {
-    elapsed += 200;
-    if (window.turnstile && typeof window.turnstile.render === 'function') {
-      clearInterval(check);
-      renderTurnstileWidget();
-      return;
-    }
-    if (elapsed >= 15000) {
-      clearInterval(check);
-      turnstile.failed = true;
-      wrap.innerHTML =
-        '<div class="svc-fallback">' +
-          '<strong>⚠️ Turnstile ไม่พร้อมใช้งาน</strong>' +
-          'ปิด AdBlock / Brave Shields แล้วลองใหม่ หรือเปิดใน Safari/Chrome' +
-          '<button type="button" class="retry-btn" onclick="retryTurnstile()">🔄 ลองอีกครั้ง</button>' +
-        '</div>';
-    }
-  }, 200);
-}
-
-function renderTurnstileWidget() {
-  var wrap = $('turnstile-wrap');
-  wrap.innerHTML = '';
-  try {
-    window.turnstile.render(wrap, {
-      sitekey: CONFIG.TURNSTILE_SITE_KEY,
-      theme: 'light',
-      size: 'normal',
-      language: 'th',
-      callback: function(token) {
-        turnstile.token = token;
-        turnstile.failed = false;
-      },
-      'error-callback': function(code) {
-        turnstile.token = '';
-        turnstile.failed = true;
-        wrap.innerHTML =
-          '<div class="svc-fallback">' +
-            '<strong>⚠️ Turnstile ผิดพลาด</strong>code: ' + code +
-            '<button type="button" class="retry-btn" onclick="retryTurnstile()">🔄 ลองอีกครั้ง</button>' +
-          '</div>';
-      },
-      'expired-callback': function() { turnstile.token = ''; },
-      'timeout-callback': function() { turnstile.token = ''; }
-    });
-    turnstile.rendered = true;
-  } catch (e) {
-    turnstile.failed = true;
-    wrap.innerHTML =
-      '<div class="svc-fallback"><strong>⚠️ แสดง Turnstile ไม่ได้</strong>' +
-      escapeHtml(e.message) +
-      '<button type="button" class="retry-btn" onclick="retryTurnstile()">🔄 ลองอีกครั้ง</button></div>';
-  }
-}
-
-function retryTurnstile() {
-  var old = document.querySelectorAll('script[src*="turnstile"]');
-  for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
-  try { delete window.turnstile; } catch (e) {}
-  window.turnstile = undefined;
-  turnstile.rendered = false;
-  var s = document.createElement('script');
-  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?t=' + Date.now();
-  s.async = true;
-  document.head.appendChild(s);
-  startTurnstile();
-}
-
-/* ===== SUBMIT ===== */
 function submitForm() {
   var btn = $('btnNext');
   btn.disabled = true;
@@ -1780,7 +1696,6 @@ function submitForm() {
   fd.append('consent_pdpa', $('consent_pdpa').checked ? '1' : '0');
   fd.append('consent_truth', $('consent_truth').checked ? '1' : '0');
   fd.append('consent_terms', $('consent_terms').checked ? '1' : '0');
-  fd.append('turnstileToken', turnstile.token || '');
 
   Object.keys(filesData).forEach(function(k) {
     fd.append('file_' + k, filesData[k]);
@@ -1809,7 +1724,6 @@ function submitForm() {
     });
 }
 
-/* ===== AUTOSAVE ===== */
 function saveDraft() {
   collectAllFields();
   try {
@@ -1865,7 +1779,6 @@ function collectAllFields() {
   });
 }
 
-/* ===== LIVE VALIDATION ===== */
 function attachLiveValidation() {
   $$('[data-field]').forEach(function(el) {
     el.addEventListener('input', function() {
@@ -1893,12 +1806,10 @@ function saveDraftDebounced() {
   autosaveTimer = setTimeout(saveDraft, 800);
 }
 
-/* ===== AUTO-FILL จาก ?memberId= ===== */
 function autoFillFromQuery() {
   var params = new URLSearchParams(location.search);
   var mid = params.get('memberId');
   if (!mid) return;
-  // ถ้ามี draft อยู่แล้ว อย่าทับ
   var hasDraft = localStorage.getItem('alatool_form_draft');
   if (hasDraft) return;
   var sid1 = $('sid1');
@@ -1909,7 +1820,6 @@ function autoFillFromQuery() {
   showToast('เติมรหัสสมาชิกให้แล้ว: ' + mid);
 }
 
-/* ===== INIT ===== */
 (function init() {
   buildUploads();
   attachLiveValidation();
