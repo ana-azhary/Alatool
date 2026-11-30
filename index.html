@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f6fbf">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<title>ALATOOL EXPRESS — ติดตามสถานะ</title>
+<title>ALATOOL EXPRESS</title>
 
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -16,7 +16,6 @@
     --text:#1a2332;--muted:#6b7a90;--border:#e2e8f0;
     --success:#10b981;--warning:#f59e0b;--danger:#dc2626;
     --wa:#25D366;--nav-h:64px;--egypt:#c9922a;--intl:#7c3aed;--thai:#0f6fbf;
-    --amber:#F5A623;--amber-deep:#D48806;
     --shadow:0 2px 12px rgba(15,111,191,.08);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -74,96 +73,6 @@
   .btn:disabled{opacity:.7;cursor:not-allowed;transform:none;}
   .btn-primary{background:var(--primary);color:#fff;box-shadow:0 6px 16px rgba(15,111,191,.3);}
   .btn-whatsapp{background:var(--wa);color:#fff;box-shadow:0 6px 16px rgba(37,211,102,.32);}
-
-  /* ===== Form CTA Banner (ไปหน้า index2) ===== */
-  .form-cta {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    background: linear-gradient(135deg, #F5A623, #D48806);
-    color: #fff;
-    padding: 14px 16px;
-    border-radius: 16px;
-    margin-bottom: 14px;
-    text-decoration: none;
-    box-shadow: 0 6px 20px rgba(245,166,35,.32);
-    transition: transform .15s;
-    position: relative;
-    overflow: hidden;
-    border: none;
-    animation: ctaPulse 2.5s ease-in-out infinite;
-  }
-  @keyframes ctaPulse {
-    0%, 100% { box-shadow: 0 6px 20px rgba(245,166,35,.32); }
-    50%      { box-shadow: 0 6px 28px rgba(245,166,35,.55); }
-  }
-  .form-cta::before {
-    content: '';
-    position: absolute;
-    right: -30px; top: -30px;
-    width: 100px; height: 100px;
-    background: rgba(255,255,255,.12);
-    border-radius: 50%;
-    pointer-events: none;
-  }
-  .form-cta:active { transform: scale(.98); }
-  .form-cta .cta-icon {
-    width: 44px; height: 44px;
-    border-radius: 12px;
-    background: rgba(255,255,255,.22);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 22px;
-    flex-shrink: 0;
-    position: relative;
-  }
-  .form-cta .cta-body { flex: 1; min-width: 0; position: relative; }
-  .form-cta .cta-body strong {
-    display: block;
-    font-size: .92rem;
-    font-weight: 800;
-    line-height: 1.3;
-    color: #fff;
-  }
-  .form-cta .cta-body span {
-    display: block;
-    font-size: .72rem;
-    margin-top: 3px;
-    opacity: .95;
-    color: #fff;
-    line-height: 1.45;
-  }
-  .form-cta .cta-arrow {
-    font-size: 22px;
-    color: rgba(255,255,255,.85);
-    flex-shrink: 0;
-    font-weight: 300;
-  }
-
-  /* ===== Header quick-access button ===== */
-  .header-form-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: rgba(255,255,255,.18);
-    color: #fff;
-    border: 1.5px solid rgba(255,255,255,.35);
-    border-radius: 10px;
-    padding: 8px 12px;
-    font-size: .72rem;
-    font-weight: 700;
-    text-decoration: none;
-    white-space: nowrap;
-    flex-shrink: 0;
-    font-family: inherit;
-    transition: background .15s, transform .1s;
-  }
-  .header-form-btn:active { transform: scale(.96); }
-  .header-form-btn svg {
-    width: 14px; height: 14px;
-    stroke: currentColor; fill: none; stroke-width: 2.4;
-  }
 
   .progress-summary{
     display:flex;align-items:center;gap:10px;padding:10px 14px;
@@ -266,7 +175,7 @@
     display:flex;flex-direction:column;align-items:center;gap:3px;
     font-size:.65rem;color:var(--muted);cursor:pointer;border:none;
     background:none;padding:8px 14px;border-radius:12px;
-    font-family:inherit;font-weight:600;text-decoration:none;
+    font-family:inherit;font-weight:600;
   }
   .nav-item.active{color:var(--primary);background:rgba(15,111,191,.08);}
   .nav-item svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;}
@@ -331,26 +240,121 @@
     margin-top:8px;padding:7px 14px;background:var(--primary);color:#fff;
     border:none;border-radius:8px;font-weight:700;font-size:.75rem;cursor:pointer;
   }
+
+  /* ===== PROFILE (Professional) ===== */
+  .signed-out-hero{
+    background:linear-gradient(135deg,#eff6ff,#dbeafe);
+    border-radius:20px;padding:28px 20px;text-align:center;
+    margin-bottom:14px;border:1px solid #bfdbfe;
+  }
+  .signed-out-hero .icon-big{font-size:2.8rem;margin-bottom:10px;display:block;}
+  .signed-out-hero h2{font-size:1.05rem;font-weight:800;color:var(--primary-dark);margin:0 0 6px;}
+  .signed-out-hero p{font-size:.82rem;color:var(--muted);margin:0 0 16px;line-height:1.5;}
+  .signed-out-benefits{
+    text-align:left;background:rgba(255,255,255,.7);
+    border-radius:12px;padding:12px 14px;
+    margin:0 auto 16px;max-width:280px;
+  }
+  .signed-out-benefits li{
+    font-size:.8rem;margin:5px 0;color:var(--text);
+    list-style:none;display:flex;gap:8px;align-items:flex-start;
+  }
+  .signed-out-benefits li span:first-child{color:var(--success);font-weight:800;flex-shrink:0;}
+
+  .profile-hero{
+    background:linear-gradient(135deg,#0f6fbf,#42a5f5);
+    border-radius:20px;padding:24px 20px;color:#fff;
+    text-align:center;margin-bottom:14px;position:relative;
+    overflow:hidden;box-shadow:0 8px 24px rgba(15,111,191,.25);
+  }
+  .profile-hero::before{
+    content:'';position:absolute;right:-60px;top:-60px;
+    width:140px;height:140px;border:2px solid rgba(255,255,255,.12);
+    border-radius:50%;
+  }
+  .profile-avatar-wrap{position:relative;width:80px;height:80px;margin:0 auto 12px;}
+  .profile-avatar{
+    width:80px;height:80px;border-radius:50%;
+    background:rgba(255,255,255,.2);
+    border:3px solid rgba(255,255,255,.5);
+    display:flex;align-items:center;justify-content:center;
+    font-size:2rem;font-weight:800;color:#fff;
+    overflow:hidden;
+  }
+  .profile-avatar.verified::after{
+    content:'✓';position:absolute;bottom:2px;right:2px;
+    width:22px;height:22px;background:#10b981;color:#fff;
+    border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:.8rem;font-weight:900;
+    border:2px solid #fff;
+  }
+  .profile-name{font-size:1.15rem;font-weight:800;margin:0 0 3px;}
+  .profile-email{font-size:.82rem;color:rgba(255,255,255,.85);margin:0;}
+  .profile-signout{
+    margin-top:14px;padding:8px 18px;
+    border:1.5px solid rgba(255,255,255,.5);
+    background:rgba(255,255,255,.15);color:#fff;
+    border-radius:10px;font-size:.8rem;font-weight:700;
+    cursor:pointer;font-family:inherit;
+  }
+  .profile-signout:active{transform:scale(.96);}
+
+  /* ===== EDIT FORM ===== */
+  .edit-section{padding:14px 0;border-bottom:1px solid var(--border);}
+  .edit-section:last-child{border-bottom:none;}
+  .edit-section h3{font-size:.88rem;font-weight:800;margin:0 0 10px;color:var(--text);}
+  .edit-field{margin-bottom:12px;}
+  .edit-field:last-child{margin-bottom:0;}
+  .edit-field label{display:block;font-size:.78rem;font-weight:700;color:var(--muted);margin-bottom:6px;}
+  .edit-field input,
+  .edit-field textarea{
+    width:100%;padding:11px 13px;border:1.5px solid var(--border);
+    border-radius:10px;font-size:.92rem;font-family:inherit;
+    background:#fbfcfe;color:var(--text);outline:none;transition:.2s;
+  }
+  .edit-field textarea{min-height:70px;resize:vertical;line-height:1.5;}
+  .edit-field input:focus,
+  .edit-field textarea:focus{
+    border-color:var(--primary);background:#fff;
+    box-shadow:0 0 0 3px rgba(15,111,191,.13);
+  }
+
+  .files-grid{display:grid;grid-template-columns:1fr;gap:8px;}
+  .file-item{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;
+    border-radius:10px;font-size:.84rem;text-decoration:none;
+    color:var(--text);font-weight:600;border:1.5px solid var(--border);
+    background:#fbfcfe;transition:.15s;
+  }
+  .file-item.file-done{border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.05);}
+  .file-item.file-done:hover{background:rgba(16,185,129,.1);}
+  .file-item.file-missing{opacity:.5;border-style:dashed;}
+  .file-icon{
+    width:24px;height:24px;border-radius:7px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:.7rem;font-weight:900;flex-shrink:0;
+  }
+  .file-done .file-icon{background:#10b981;color:#fff;}
+  .file-missing .file-icon{background:#e2e8f0;color:#94a3b8;}
+  .file-label{flex:1;}
+  .file-arrow{color:var(--primary);font-size:.9rem;font-weight:800;}
+
+  .edit-success{
+    padding:10px 14px;background:rgba(16,185,129,.1);
+    border:1px solid rgba(16,185,129,.3);border-radius:10px;
+    font-size:.82rem;color:#047857;font-weight:700;margin-bottom:14px;
+  }
 </style>
 </head>
 <body>
 
 <header class="app-header">
-  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
-    <div class="brand" style="flex:1;min-width:0;">
-      <div class="logo">AE</div>
-      <div>
-        <h1>ALATOOL EXPRESS</h1>
-        <p>ติดตามเอกสารสำคัญจากมหาวิทยาลัย Al-Azhar</p>
-      </div>
+  <div class="brand">
+    <div class="logo">AE</div>
+    <div>
+      <h1>ALATOOL EXPRESS</h1>
+      <p>ติดตามเอกสารสำคัญจากมหาวิทยาลัย Al-Azhar</p>
     </div>
-    <a href="./index2.html" class="header-form-btn" onclick="return goToForm(event)">
-      <svg viewBox="0 0 24 24">
-        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
-        <polyline points="14 2 14 8 20 8"/>
-      </svg>
-      กรอกฟอร์ม
-    </a>
   </div>
 </header>
 
@@ -360,21 +364,10 @@
 
 <!-- ===== TAB 1: TRACK ===== -->
 <section id="page-track" class="page active">
-
-  <!-- CTA ไปหน้า index2 -->
-  <a href="./index2.html" class="form-cta" onclick="return goToForm(event)">
-    <div class="cta-icon">📝</div>
-    <div class="cta-body">
-      <strong>ยังไม่ได้ส่งข้อมูล? กรอกฟอร์มเลย</strong>
-      <span>ยื่นคำขอรับเอกสารจาก Al-Azhar · ใช้เวลา ~5 นาที</span>
-    </div>
-    <span class="cta-arrow">›</span>
-  </a>
-
   <div class="card">
-    <label class="label" for="memberId">รหัสสมาชิก / รหัสนักศึกษา</label>
-    <input id="memberId" class="input" inputmode="numeric" autocomplete="off"
-           placeholder="กรอกรหัส เช่น 6501234567" maxlength="20"
+    <label class="label" for="memberId">รหัสสมาชิก / รหัสนักศึกษา / เลขอ้างอิง</label>
+    <input id="memberId" class="input" autocomplete="off"
+           placeholder="เช่น 6501234567 หรือ AL-MX2YX28AD9O" maxlength="30"
            onkeydown="if(event.key==='Enter')handleTrack()" />
 
     <div id="turnstile-widget">
@@ -463,25 +456,66 @@
 
 <!-- ===== TAB 4: PROFILE ===== -->
 <section id="page-profile" class="page">
-  <div class="card center">
-    <div style="width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#0f6fbf,#42a5f5);margin:6px auto 12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.8rem;font-weight:800;" id="avatarCircle">?</div>
-    <p style="font-weight:800;margin:0;" id="gName">ยังไม่ได้ลงชื่อ</p>
-    <p class="muted" id="gEmail">ลงชื่อด้วย Google เพื่อยืนยันตัวตน</p>
-    <div class="divider"></div>
-    <div id="googleBtnContainer">
-      <div class="svc-loading"><div class="spinner"></div> กำลังโหลด Google Sign-In...</div>
+  <!-- ✅ Signed-out view -->
+  <div id="signedOutView">
+    <div class="signed-out-hero">
+      <span class="icon-big">👤</span>
+      <h2>ยินดีต้อนรับ</h2>
+      <p>เข้าสู่ระบบด้วย Google เพื่อจัดการข้อมูลของคุณได้อย่างปลอดภัย</p>
+      <ul class="signed-out-benefits">
+        <li><span>✓</span><span>แก้ไขข้อมูลที่เคยส่งไว้</span></li>
+        <li><span>✓</span><span>ดูไฟล์เอกสารที่อัปโหลด</span></li>
+        <li><span>✓</span><span>ยืนยันตัวตนก่อนแก้ไขข้อมูล</span></li>
+      </ul>
+      <div id="googleBtnContainer">
+        <div class="svc-loading"><div class="spinner"></div> กำลังโหลด Google Sign-In...</div>
+      </div>
     </div>
-    <p class="muted mt-2" style="font-size:.72rem;">* การลงชื่อไม่บังคับสำหรับการติดตาม</p>
+  </div>
+
+  <!-- ✅ Signed-in view -->
+  <div id="signedInView" style="display:none;">
+    <div class="profile-hero">
+      <div class="profile-avatar-wrap">
+        <div class="profile-avatar verified" id="profileAvatar">?</div>
+      </div>
+      <h2 class="profile-name" id="profileName">—</h2>
+      <p class="profile-email" id="profileEmail">—</p>
+      <button class="profile-signout" onclick="handleSignOut()">ออกจากระบบ</button>
+    </div>
+
+    <div class="card">
+      <h2>✏️ แก้ไขข้อมูลของฉัน</h2>
+      <p class="muted" style="margin:0 0 14px; font-size:.82rem; line-height:1.5;">
+        กรอกเลขอ้างอิง (Ref) ที่ได้รับตอนส่งฟอร์ม เพื่อดึงข้อมูลและแก้ไข
+      </p>
+
+      <div id="editRefInputArea">
+        <label class="label" for="editRef">เลขอ้างอิง (Ref)</label>
+        <input id="editRef" class="input"
+               placeholder="เช่น AL-MX2YX28AD9O"
+               autocomplete="off"
+               onkeydown="if(event.key==='Enter')handleFetchForm()" />
+        <button class="btn btn-primary" id="btnFetchForm" onclick="handleFetchForm()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
+          </svg>
+          ค้นหาข้อมูล
+        </button>
+        <p id="editFetchError" class="error-msg hidden" style="margin-top:10px;"></p>
+      </div>
+
+      <div id="editFormArea" style="display:none;"></div>
+    </div>
   </div>
 
   <div class="card">
     <h2>เกี่ยวกับ</h2>
-    <div class="info-row"><span class="k">เวอร์ชัน</span><span class="v">5.2 — Form Link</span></div>
+    <div class="info-row"><span class="k">เวอร์ชัน</span><span class="v">5.2 — Profile + Edit</span></div>
     <div class="info-row"><span class="k">Server mode</span><span class="v" id="modeLabel">กำลังตรวจสอบ...</span></div>
     <div class="info-row"><span class="k">Turnstile</span><span class="v" id="tsStatus">กำลังโหลด...</span></div>
     <div class="info-row"><span class="k">Google Sign-In</span><span class="v" id="gStatus">กำลังโหลด...</span></div>
     <div class="info-row"><span class="k">เบราว์เซอร์</span><span class="v" id="brStatus" style="font-size:.72rem;">—</span></div>
-    <div class="info-row"><span class="k">Diagnose</span><span class="v"><a href="https://alatool2027.bangcairot.workers.dev/api/diagnose" target="_blank" style="color:var(--primary);">เปิดดู →</a></span></div>
   </div>
 </section>
 
@@ -508,10 +542,9 @@
 
 <script>
 /* =========================================================
-   ALATOOL EXPRESS v5.2 — Universal Browser Support
+   ALATOOL EXPRESS v5.2 — Profile + Edit (ES5-compatible)
    ========================================================= */
 
-/* -------- Fetch polyfill -------- */
 if (!window.fetch) {
   window.fetch = function(url, options) {
     options = options || {};
@@ -520,17 +553,14 @@ if (!window.fetch) {
       xhr.open(options.method || "GET", url, true);
       if (options.headers) {
         for (var k in options.headers) {
-          if (options.headers.hasOwnProperty(k)) {
-            xhr.setRequestHeader(k, options.headers[k]);
-          }
+          if (options.headers.hasOwnProperty(k)) xhr.setRequestHeader(k, options.headers[k]);
         }
       }
       xhr.timeout = 30000;
       xhr.onload = function() {
         resolve({
           ok: xhr.status >= 200 && xhr.status < 300,
-          status: xhr.status,
-          statusText: xhr.statusText,
+          status: xhr.status, statusText: xhr.statusText,
           text: function() { return Promise.resolve(xhr.responseText); },
           json: function() {
             try { return Promise.resolve(JSON.parse(xhr.responseText)); }
@@ -545,7 +575,6 @@ if (!window.fetch) {
   };
 }
 
-/* -------- Config -------- */
 var CONFIG = {
   API_BASE: "https://alatool2027.bangcairot.workers.dev",
   TURNSTILE_SITE_KEY: "0x4AAAAAAGU1jgRsQHVrtdCU",
@@ -555,30 +584,25 @@ var CONFIG = {
   POLL_INTERVAL_MS: 200
 };
 
-/* -------- State -------- */
 var state = {
   browser: {},
   serverMode: "unknown",
   turnstile: { loaded: false, failed: false, token: "", rendered: false },
   google: { loaded: false, failed: false, rendered: false },
   currentData: null,
-  history: []
+  history: [],
+  profile: { signedIn: false, user: null, editing: null }
 };
 
 try { state.history = JSON.parse(sessionStorage.getItem("alatool_history") || "[]"); } catch (e) { state.history = []; }
 
-/* =========================================================
-   Utilities
-   ========================================================= */
 function $(id) { return document.getElementById(id); }
-
 function esc(s) {
   if (s == null) s = "";
   return String(s).replace(/[&<>"']/g, function(c) {
     return ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c];
   });
 }
-
 function log(label, payload) {
   if (!CONFIG.DEBUG) return;
   var el = $("debugPanel");
@@ -588,30 +612,23 @@ function log(label, payload) {
   el.textContent += "[" + stamp + "] " + label + "\n" + body + "\n\n";
   el.scrollTop = el.scrollHeight;
 }
-
 function toggleDebug() { $("debugPanel").classList.toggle("hidden"); }
 function showError(msg) { $("trackError").textContent = msg; $("trackError").classList.remove("hidden"); }
 function hideError() { $("trackError").classList.add("hidden"); }
 function fillId(id) { $("memberId").value = id; }
-
 function apiUrl(path) {
   var base = (CONFIG.API_BASE || "").replace(/\/+$/, "");
   return base + path;
 }
-
-/* ===== นำทางไปหน้า index2 พร้อมแนบ memberId (ถ้ามี) ===== */
-function goToForm(e) {
-  var idEl = $("memberId");
-  var id = (idEl && idEl.value ? idEl.value : "").trim();
-  if (!id) return true; // ไม่มี id → เปิด ./index2.html ปกติ
-  if (e) e.preventDefault();
-  window.location.href = "./index2.html?memberId=" + encodeURIComponent(id);
-  return false;
+function showToast(msg) {
+  var t = document.createElement("div");
+  t.textContent = msg;
+  t.style.cssText = "position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#0a4f8a;color:#fff;padding:11px 20px;border-radius:100px;font-size:13px;font-weight:600;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:90vw;text-align:center;";
+  document.body.appendChild(t);
+  setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 2500);
 }
 
-/* =========================================================
-   Browser detection
-   ========================================================= */
+/* =============== BROWSER =============== */
 function detectBrowser() {
   var ua = navigator.userAgent || "";
   var ual = ua.toLowerCase();
@@ -636,7 +653,6 @@ function detectBrowser() {
   b.isInApp = b.isLine || b.isFacebook || b.isInstagram || b.isTikTok;
   return b;
 }
-
 function renderBrowserInfo() {
   var b = state.browser;
   var label = "Unknown";
@@ -650,13 +666,11 @@ function renderBrowserInfo() {
   else if (b.isSamsung) label = "Samsung Internet";
   else if (b.isChrome) label = "Chrome";
   else if (b.isSafari) label = "Safari";
-
   if (b.isIOS) label += " / iOS";
   else if (b.isAndroid) label += " / Android";
-
-  $("brStatus").textContent = label;
+  var el = $("brStatus");
+  if (el) el.textContent = label;
 }
-
 function showInAppBanner() {
   var b = state.browser;
   if (!b.isInApp) return;
@@ -667,162 +681,106 @@ function showInAppBanner() {
     'เพื่อประสบการณ์ที่ดีที่สุด แนะนำให้เปิดในเบราว์เซอร์หลัก (Safari/Chrome) โดย:' +
     '<ul style="margin:6px 0 0;padding-left:18px;">' +
     '<li>แตะ <b>⋯</b> ที่มุมขวาบน</li>' +
-    '<li>เลือก <b>"เปิดในเบราว์เซอร์"</b> หรือ <b>"Open in Safari/Chrome"</b></li>' +
-    '</ul>' +
-    '<p style="margin:6px 0 0;font-size:.72rem;">* หากไม่สะดวก ยังติดตามสถานะได้ตามปกติ</p>';
+    '<li>เลือก <b>"เปิดในเบราว์เซอร์"</b></li>' +
+    '</ul>';
   banner.classList.remove("hidden");
 }
 
-/* =========================================================
-   TURNSTILE
-   ========================================================= */
-function setTurnstileStatus(text) {
-  var el = $("tsStatus");
-  if (el) el.textContent = text;
-}
-
+/* =============== TURNSTILE =============== */
+function setTurnstileStatus(text) { var el = $("tsStatus"); if (el) el.textContent = text; }
 function startTurnstile() {
   state.turnstile.failed = false;
   state.turnstile.token = "";
   state.turnstile.rendered = false;
-
-  $("turnstile-widget").innerHTML =
-    '<div class="svc-loading"><div class="spinner"></div> กำลังโหลด Turnstile...</div>';
+  $("turnstile-widget").innerHTML = '<div class="svc-loading"><div class="spinner"></div> กำลังโหลด Turnstile...</div>';
   setTurnstileStatus("กำลังโหลด...");
-
   var elapsed = 0;
   var check = setInterval(function() {
     elapsed += CONFIG.POLL_INTERVAL_MS;
-
     if (window.turnstile && typeof window.turnstile.render === "function") {
       clearInterval(check);
       renderTurnstileWidget();
       return;
     }
-
     if (elapsed >= CONFIG.MAX_WAIT_MS) {
       clearInterval(check);
       state.turnstile.failed = true;
       showTurnstileFallback("โหลด Turnstile ไม่สำเร็จหลังรอ " + (CONFIG.MAX_WAIT_MS / 1000) + " วินาที");
       setTurnstileStatus("โหลดไม่สำเร็จ");
-      log("Turnstile timeout", "elapsed=" + elapsed + "ms");
     }
   }, CONFIG.POLL_INTERVAL_MS);
 }
-
 function renderTurnstileWidget() {
   try {
     var container = $("turnstile-widget");
     container.innerHTML = "";
-
     window.turnstile.render(container, {
       sitekey: CONFIG.TURNSTILE_SITE_KEY,
-      theme: "light",
-      size: "normal",
-      language: "th",
+      theme: "light", size: "normal", language: "th",
       callback: function(token) {
         state.turnstile.token = token;
         setTurnstileStatus("ผ่าน ✓");
-        log("Turnstile OK", token.slice(0, 16) + "...");
       },
       "error-callback": function(code) {
         state.turnstile.token = "";
         setTurnstileStatus("ผิดพลาด");
-        log("Turnstile error", String(code));
         showTurnstileFallback("Turnstile error (code: " + code + ")");
       },
-      "expired-callback": function() {
-        state.turnstile.token = "";
-        setTurnstileStatus("หมดอายุ");
-      },
-      "timeout-callback": function() {
-        state.turnstile.token = "";
-        setTurnstileStatus("หมดเวลา");
-      }
+      "expired-callback": function() { state.turnstile.token = ""; setTurnstileStatus("หมดอายุ"); }
     });
-
     state.turnstile.loaded = true;
     state.turnstile.rendered = true;
-    log("Turnstile rendered", "sitekey=" + CONFIG.TURNSTILE_SITE_KEY.slice(0, 10) + "...");
   } catch (e) {
-    log("Turnstile render error", e.message);
     showTurnstileFallback("แสดงผลไม่ได้: " + e.message);
     setTurnstileStatus("ผิดพลาด");
   }
 }
-
 function showTurnstileFallback(msg) {
   $("turnstile-widget").innerHTML =
-    '<div class="svc-fallback">' +
-    '<strong>⚠️ Turnstile ไม่พร้อมใช้งาน</strong>' +
+    '<div class="svc-fallback"><strong>⚠️ Turnstile ไม่พร้อมใช้งาน</strong>' +
     esc(msg) +
-    '<ul>' +
-    '<li>ปิด AdBlock / Brave Shields / Tracking Protection</li>' +
-    '<li>หากอยู่ใน LINE / Facebook → เปิดใน Safari หรือ Chrome</li>' +
-    '<li>ถ้าใช้ VPN → ลองปิดชั่วคราว</li>' +
-    '</ul>' +
-    '<button type="button" class="retry-btn" onclick="retryTurnstile()">🔄 ลองอีกครั้ง</button>' +
-    '</div>';
+    '<ul><li>ปิด AdBlock / Brave Shields</li><li>เปิดใน Safari หรือ Chrome</li></ul>' +
+    '<button type="button" class="retry-btn" onclick="retryTurnstile()">🔄 ลองอีกครั้ง</button></div>';
 }
-
 function retryTurnstile() {
-  log("Retrying Turnstile", "reloading script");
-
   var old = document.querySelectorAll('script[src*="turnstile"]');
   for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
-
   try { delete window.turnstile; } catch (e) {}
   window.turnstile = undefined;
-
   var s = document.createElement("script");
   s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?t=" + Date.now();
   s.async = true;
   document.head.appendChild(s);
-
   startTurnstile();
 }
 
-/* =========================================================
-   GOOGLE SIGN-IN
-   ========================================================= */
-function setGoogleStatus(text) {
-  var el = $("gStatus");
-  if (el) el.textContent = text;
-}
-
+/* =============== GOOGLE =============== */
+function setGoogleStatus(text) { var el = $("gStatus"); if (el) el.textContent = text; }
 function startGoogle() {
   state.google.failed = false;
   state.google.rendered = false;
-
-  $("googleBtnContainer").innerHTML =
-    '<div class="svc-loading"><div class="spinner"></div> กำลังโหลด Google Sign-In...</div>';
+  $("googleBtnContainer").innerHTML = '<div class="svc-loading"><div class="spinner"></div> กำลังโหลด Google Sign-In...</div>';
   setGoogleStatus("กำลังโหลด...");
-
   var elapsed = 0;
   var check = setInterval(function() {
     elapsed += CONFIG.POLL_INTERVAL_MS;
-
     if (window.google && window.google.accounts && window.google.accounts.id) {
       clearInterval(check);
       renderGoogleButton();
       return;
     }
-
     if (elapsed >= CONFIG.MAX_WAIT_MS) {
       clearInterval(check);
       state.google.failed = true;
       showGoogleFallback("โหลด Google ไม่สำเร็จหลังรอ " + (CONFIG.MAX_WAIT_MS / 1000) + " วินาที");
       setGoogleStatus("โหลดไม่สำเร็จ");
-      log("Google timeout", "elapsed=" + elapsed + "ms");
     }
   }, CONFIG.POLL_INTERVAL_MS);
 }
-
 function renderGoogleButton() {
   try {
     var container = $("googleBtnContainer");
     container.innerHTML = "";
-
     window.google.accounts.id.initialize({
       client_id: CONFIG.GOOGLE_CLIENT_ID,
       callback: handleGoogleCredential,
@@ -830,108 +788,285 @@ function renderGoogleButton() {
       cancel_on_tap_outside: true,
       ux_mode: "popup"
     });
-
     window.google.accounts.id.renderButton(container, {
-      type: "standard",
-      size: "large",
-      theme: "outline",
-      text: "sign_in_with_google",
-      shape: "rectangular",
-      logo_alignment: "left",
-      width: 280
+      type: "standard", size: "large", theme: "outline",
+      text: "sign_in_with_google", shape: "rectangular",
+      logo_alignment: "left", width: 280
     });
-
     state.google.loaded = true;
     state.google.rendered = true;
     setGoogleStatus("พร้อม ✓");
-    log("Google rendered", "clientId=" + CONFIG.GOOGLE_CLIENT_ID.slice(0, 20) + "...");
   } catch (e) {
-    log("Google render error", e.message);
     showGoogleFallback("แสดงผลไม่ได้: " + e.message);
     setGoogleStatus("ผิดพลาด");
   }
 }
-
 function showGoogleFallback(msg) {
   $("googleBtnContainer").innerHTML =
-    '<div class="svc-fallback">' +
-    '<strong>⚠️ Google Sign-In ไม่พร้อมใช้งาน</strong>' +
+    '<div class="svc-fallback"><strong>⚠️ Google Sign-In ไม่พร้อมใช้งาน</strong>' +
     esc(msg) +
-    '<ul>' +
-    '<li><b>การติดตามเอกสารยังทำงานได้ตามปกติ</b> — ไม่ต้องลงชื่อ</li>' +
-    '<li>ปิด AdBlock / Tracking Protection</li>' +
-    '<li>ลองเปิดใน Safari หรือ Chrome</li>' +
-    '</ul>' +
-    '<button type="button" class="retry-btn" onclick="retryGoogle()">🔄 ลองอีกครั้ง</button>' +
-    '</div>';
+    '<ul><li>ปิด AdBlock / Tracking Protection</li><li>ลองเปิดใน Safari หรือ Chrome</li></ul>' +
+    '<button type="button" class="retry-btn" onclick="retryGoogle()">🔄 ลองอีกครั้ง</button></div>';
 }
-
 function retryGoogle() {
-  log("Retrying Google", "reloading script");
-
   var old = document.querySelectorAll('script[src*="accounts.google.com"]');
   for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
-
   try { delete window.google; } catch (e) {}
   window.google = undefined;
-
   var s = document.createElement("script");
   s.src = "https://accounts.google.com/gsi/client?t=" + Date.now();
   s.async = true;
   document.head.appendChild(s);
-
   startGoogle();
 }
-
 function handleGoogleCredential(response) {
-  if (!response || !response.credential) {
-    log("Google credential missing", "");
-    return;
-  }
+  if (!response || !response.credential) return;
   try {
     var parts = response.credential.split(".");
     if (parts.length !== 3) throw new Error("Invalid JWT");
     var base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
     while (base64.length % 4) base64 += "=";
     var p = JSON.parse(atob(base64));
-    $("gName").textContent = p.name || "ผู้ใช้ Google";
-    $("gEmail").textContent = p.email || "";
-    $("avatarCircle").textContent = (p.name || "?").charAt(0);
+
+    state.profile.signedIn = true;
+    state.profile.user = {
+      name: p.name || "ผู้ใช้ Google",
+      email: p.email || "",
+      picture: p.picture || "",
+      sub: p.sub || ""
+    };
+    updateProfileUI();
     setGoogleStatus("ผ่าน ✓");
-    log("Google payload", p);
+    showToast("เข้าสู่ระบบสำเร็จ");
   } catch (e) {
     log("Google decode error", e.message);
   }
 }
+function handleSignOut() {
+  if (window.google && window.google.accounts && window.google.accounts.id) {
+    try { window.google.accounts.id.disableAutoSelect(); } catch (e) {}
+  }
+  state.profile.signedIn = false;
+  state.profile.user = null;
+  state.profile.editing = null;
+  updateProfileUI();
+  // reset edit
+  var formArea = $("editFormArea");
+  if (formArea) { formArea.style.display = "none"; formArea.innerHTML = ""; }
+  var inputArea = $("editRefInputArea");
+  if (inputArea) inputArea.style.display = "block";
+  var refInput = $("editRef");
+  if (refInput) refInput.value = "";
+  showToast("ออกจากระบบแล้ว");
+}
+function updateProfileUI() {
+  var outView = $("signedOutView");
+  var inView = $("signedInView");
+  if (!outView || !inView) return;
 
-/* =========================================================
-   SERVER HEALTH
-   ========================================================= */
+  if (state.profile.signedIn && state.profile.user) {
+    outView.style.display = "none";
+    inView.style.display = "block";
+
+    var u = state.profile.user;
+    $("profileName").textContent = u.name;
+    $("profileEmail").textContent = u.email;
+
+    var av = $("profileAvatar");
+    if (u.picture) {
+      av.innerHTML = '<img src="' + esc(u.picture) + '" alt="" style="width:100%;height:100%;object-fit:cover;">';
+    } else {
+      av.textContent = (u.name || "?").charAt(0).toUpperCase();
+    }
+  } else {
+    outView.style.display = "block";
+    inView.style.display = "none";
+  }
+}
+
+/* =============== EDIT FORM =============== */
+function handleFetchForm() {
+  var ref = ($("editRef").value || "").trim();
+  var btn = $("btnFetchForm");
+  var errEl = $("editFetchError");
+
+  errEl.classList.add("hidden");
+  errEl.textContent = "";
+
+  if (!ref) {
+    errEl.textContent = "กรุณากรอกเลขอ้างอิง";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  btn.disabled = true;
+  var oldHtml = btn.innerHTML;
+  btn.innerHTML = '<div class="spinner" style="width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite;"></div> กำลังค้นหา...';
+
+  fetch(apiUrl("/api/form-get"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ref: ref })
+  })
+    .then(function(r) { return r.json().then(function(j){ return { ok: r.ok, status: r.status, json: j }; }); })
+    .then(function(r) {
+      if (!r.ok || !r.json.ok) throw new Error(r.json.error || "เกิดข้อผิดพลาด");
+      renderEditForm(r.json.data);
+    })
+    .catch(function(e) {
+      errEl.textContent = e.message;
+      errEl.classList.remove("hidden");
+    })
+    .then(function() {
+      btn.disabled = false;
+      btn.innerHTML = oldHtml;
+    });
+}
+
+function editField(id, label, value, dir, type) {
+  var v = esc(value || "");
+  var dirAttr = dir === "rtl" ? ' dir="rtl"' : "";
+  var h = '<div class="edit-field">';
+  h += '<label for="edit_' + id + '">' + esc(label) + '</label>';
+  if (type === "textarea") {
+    h += '<textarea id="edit_' + id + '" data-edit-field="' + id + '"' + dirAttr + '>' + v + '</textarea>';
+  } else {
+    h += '<input type="text" id="edit_' + id + '" data-edit-field="' + id + '"' + dirAttr + ' value="' + v + '">';
+  }
+  h += '</div>';
+  return h;
+}
+
+function renderFilesList(files) {
+  var labels = {
+    u1: "ใบอีซอล", u2: "หน้าพาสปอร์ต", u3: "หลักฐานจบ",
+    u4: "บัตรนักศึกษา", u5: "รูปถ่าย 2 นิ้ว", u6: "ใบเตากีล", u7: "ชาฮาดะห์มีล้าด"
+  };
+  var keys = ["u1","u2","u3","u4","u5","u6","u7"];
+  var h = '<div class="files-grid">';
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    var url = files[k];
+    if (url) {
+      h += '<a href="' + esc(url) + '" target="_blank" rel="noopener" class="file-item file-done">';
+      h += '<span class="file-icon">✓</span>';
+      h += '<span class="file-label">' + (i+1) + ". " + esc(labels[k]) + '</span>';
+      h += '<span class="file-arrow">↗</span></a>';
+    } else {
+      h += '<div class="file-item file-missing"><span class="file-icon">—</span>';
+      h += '<span class="file-label">' + (i+1) + ". " + esc(labels[k]) + '</span></div>';
+    }
+  }
+  h += '</div>';
+  return h;
+}
+
+function renderEditForm(data) {
+  var h = '';
+  h += '<div class="edit-success">✓ พบข้อมูล: ' + esc(data.th_name || "(ไม่มีชื่อ)") + ' (Ref: ' + esc(data.ref) + ')</div>';
+
+  h += '<div class="edit-section"><h3>👤 ชื่อ-สกุล</h3>';
+  h += editField("ar_name", "ชื่อ-สกุล (อาหรับ)", data.ar_name, "rtl");
+  h += editField("th_name", "ชื่อ-สกุล (ไทย)", data.th_name);
+  h += editField("en_name", "ชื่อ-สกุล (อังกฤษ)", data.en_name);
+  h += editField("father_en", "ชื่อบิดา (อังกฤษ)", data.father_en);
+  h += '</div>';
+
+  h += '<div class="edit-section"><h3>📞 ช่องทางติดต่อ</h3>';
+  h += editField("whatsapp_phone", "เบอร์ WhatsApp", data.whatsapp_phone);
+  h += editField("line_id", "Line ID", data.line_id);
+  h += editField("facebook_name", "Facebook", data.facebook_name);
+  h += editField("phone", "เบอร์โทร (ไทย)", data.phone);
+  h += '</div>';
+
+  h += '<div class="edit-section"><h3>📦 ที่อยู่จัดส่ง</h3>';
+  h += editField("receiver", "ชื่อผู้รับ", data.receiver);
+  h += editField("address_full", "ที่อยู่ (รวม)", data.address_full, "", "textarea");
+  h += '</div>';
+
+  h += '<div class="edit-section"><h3>📎 ไฟล์ที่อัปโหลดแล้ว</h3>';
+  h += renderFilesList(data.files || {});
+  h += '</div>';
+
+  h += '<div style="display:flex; gap:8px; margin-top:14px;">';
+  h += '<button class="btn btn-primary" id="btnSaveEdit" onclick="handleSaveEdit()" style="margin:0;">💾 บันทึกการแก้ไข</button>';
+  h += '<button class="btn" onclick="handleCancelEdit()" style="margin:0;background:#e2e8f0;color:#1a2332;">ยกเลิก</button>';
+  h += '</div>';
+
+  $("editFormArea").innerHTML = h;
+  $("editFormArea").style.display = "block";
+  $("editRefInputArea").style.display = "none";
+
+  state.profile.editing = { ref: data.ref };
+}
+
+function handleSaveEdit() {
+  if (!state.profile.editing || !state.profile.editing.ref) {
+    showToast("ไม่พบข้อมูลการแก้ไข");
+    return;
+  }
+  var fields = {};
+  var inputs = document.querySelectorAll("[data-edit-field]");
+  for (var i = 0; i < inputs.length; i++) {
+    fields[inputs[i].getAttribute("data-edit-field")] = (inputs[i].value || "").trim();
+  }
+  var btn = $("btnSaveEdit");
+  btn.disabled = true;
+  var oldHtml = btn.innerHTML;
+  btn.innerHTML = "⏳ กำลังบันทึก...";
+
+  fetch(apiUrl("/api/form-update"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ref: state.profile.editing.ref, fields: fields })
+  })
+    .then(function(r) { return r.json().then(function(j){ return { ok: r.ok, json: j }; }); })
+    .then(function(r) {
+      if (!r.ok || !r.json.ok) throw new Error(r.json.error || "บันทึกไม่สำเร็จ");
+      showToast("✓ บันทึกสำเร็จแล้ว");
+      handleCancelEdit();
+    })
+    .catch(function(e) {
+      showToast("ผิดพลาด: " + e.message);
+      btn.disabled = false;
+      btn.innerHTML = oldHtml;
+    });
+}
+
+function handleCancelEdit() {
+  state.profile.editing = null;
+  $("editFormArea").style.display = "none";
+  $("editFormArea").innerHTML = "";
+  $("editRefInputArea").style.display = "block";
+  $("editRef").value = "";
+  $("editFetchError").classList.add("hidden");
+}
+
+/* =============== SERVER HEALTH =============== */
 function callHealth() {
   fetch(apiUrl("/health"), { method: "GET" })
     .then(function(r) { return r.json(); })
     .then(function(d) {
       state.serverMode = d.mode || "unknown";
       $("modeLabel").textContent = state.serverMode === "mock" ? "Mock (ทดสอบ)" : "Live (ใช้งานจริง)";
-      log("Health check OK", d);
     })
-    .catch(function(e) {
+    .catch(function() {
       state.serverMode = "unknown";
       $("modeLabel").textContent = "เชื่อมต่อไม่ได้";
-      log("Health check failed", e.message);
     });
 }
 
-/* =========================================================
-   TRACK API
-   ========================================================= */
+/* =============== TRACK API =============== */
 function handleTrack() {
   var memberId = $("memberId").value.trim();
   var btn = $("btnTrack");
   hideError();
 
-  if (!memberId) return showError("กรุณากรอกรหัสสมาชิก");
-  if (!/^\d{6,20}$/.test(memberId)) return showError("รหัสต้องเป็นตัวเลข 6–20 หลัก");
+  if (!memberId) return showError("กรุณากรอกรหัสหรือเลขอ้างอิง");
+  // ✅ รับทั้งตัวเลข ตัวอักษร และขีด
+  if (!/^[A-Za-z0-9\-_]{4,30}$/.test(memberId)) {
+    return showError("รหัสต้องเป็นตัวอักษร/ตัวเลข 4–30 ตัว");
+  }
 
   var needTurnstile = CONFIG.TURNSTILE_SITE_KEY && state.serverMode !== "mock";
   if (needTurnstile && !state.turnstile.token && !state.turnstile.failed) {
@@ -942,20 +1077,15 @@ function handleTrack() {
   btn.textContent = "กำลังตรวจสอบ...";
   $("resultCard").classList.add("hidden");
 
-  var token = state.turnstile.token || "";
-
   fetch(apiUrl("/api/track"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ memberId: memberId, turnstileToken: token })
+    body: JSON.stringify({ memberId: memberId, turnstileToken: state.turnstile.token || "" })
   })
     .then(function(res) {
-      return res.json().then(function(j) {
-        return { ok: res.ok, status: res.status, json: j };
-      });
+      return res.json().then(function(j) { return { ok: res.ok, status: res.status, json: j }; });
     })
     .then(function(r) {
-      log("Track response " + r.status, r.json);
       if (!r.ok) {
         var err = r.json.error || "เกิดข้อผิดพลาด";
         if (r.status === 401) err += " (ลองใช้เบราว์เซอร์อื่น หรือรีเฟรชหน้า)";
@@ -965,39 +1095,29 @@ function handleTrack() {
       state.currentData = data;
       renderResult(data);
       addHistory(data);
-
       if (window.turnstile && !state.turnstile.failed) {
         try { window.turnstile.reset(); } catch (e) {}
       }
       state.turnstile.token = "";
     })
-    .catch(function(e) {
-      log("Track error", e.message);
-      showError(e.message);
-    })
+    .catch(function(e) { showError(e.message); })
     .then(function() {
       btn.disabled = false;
-      btn.innerHTML =
-        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">' +
-        '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg> ติดตามสถานะ';
+      btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg> ติดตามสถานะ';
     });
 }
 
-/* =========================================================
-   RENDER
-   ========================================================= */
+/* =============== RENDER RESULT =============== */
 var STATUS_ORDER = [
   "รับเอกสารจากมหาวิทยาลัย","ตามลายเซ็น/ประทับตรา","ตรวจสอบความถูกต้อง",
   "เตรียมส่งกลับไทย","ส่งออกจากอียิปต์","ขนส่งระหว่างประเทศ",
   "ถึงประเทศไทย","ส่งต่อไปรษณีย์ไทย","กำลังนำส่ง","ส่งถึงผู้รับแล้ว"
 ];
-
 var STATUS_BADGE_CLASS = {
   "รับเอกสารจากมหาวิทยาลัย":"","ตามลายเซ็น/ประทับตรา":"warning","ตรวจสอบความถูกต้อง":"warning",
   "เตรียมส่งกลับไทย":"warning","ส่งออกจากอียิปต์":"warning","ขนส่งระหว่างประเทศ":"warning",
   "ถึงประเทศไทย":"","ส่งต่อไปรษณีย์ไทย":"","กำลังนำส่ง":"warning","ส่งถึงผู้รับแล้ว":"success"
 };
-
 var PHASES = [
   { key:"egypt", label:"ต้นทาง", sub:"อียิปต์", icon:"🏛️", color:"egypt",
     statuses:["รับเอกสารจากมหาวิทยาลัย","ตามลายเซ็น/ประทับตรา","ตรวจสอบความถูกต้อง","เตรียมส่งกลับไทย","ส่งออกจากอียิปต์"] },
@@ -1028,10 +1148,8 @@ function renderResult(d) {
   for (var j = 0; j < PHASES.length; j++) {
     var p = PHASES[j];
     var cls = j < cur ? "done" : (j === cur ? "current" : "");
-    phaseHtml += '<div class="phase-step ' + cls + '">' +
-      '<span class="icn">' + p.icon + '</span>' + p.label +
-      '<div style="font-size:.6rem;font-weight:600;opacity:.75;margin-top:2px;">' + p.sub + '</div>' +
-      '</div>';
+    phaseHtml += '<div class="phase-step ' + cls + '"><span class="icn">' + p.icon + '</span>' + p.label +
+      '<div style="font-size:.6rem;font-weight:600;opacity:.75;margin-top:2px;">' + p.sub + '</div></div>';
   }
   $("phaseBar").innerHTML = phaseHtml;
 
@@ -1060,15 +1178,13 @@ function renderResult(d) {
   var infoHtml = "";
   for (var k = 0; k < rows.length; k++) {
     if (!rows[k][1]) continue;
-    infoHtml += '<div class="info-row"><span class="k">' + esc(rows[k][0]) + '</span>' +
-      '<span class="v">' + esc(rows[k][1]) + '</span></div>';
+    infoHtml += '<div class="info-row"><span class="k">' + esc(rows[k][0]) + '</span><span class="v">' + esc(rows[k][1]) + '</span></div>';
   }
   $("infoRows").innerHTML = infoHtml;
 
   var items = (d.timeline && d.timeline.length) ? d.timeline : [];
   var currentIdx = STATUS_ORDER.indexOf(code);
   var tlHtml = "";
-
   for (var p1 = 0; p1 < PHASES.length; p1++) {
     var phase = PHASES[p1];
     var steps = [];
@@ -1076,35 +1192,26 @@ function renderResult(d) {
       if (phase.statuses.indexOf(items[m].status) >= 0) steps.push(items[m]);
     }
     if (!steps.length) continue;
-
     tlHtml += '<div class="timeline-group group-' + phase.color + '">' +
-      '<div class="timeline-group-header">' +
-      '<span class="dot-badge">' + phase.icon + '</span>' +
-      phase.label + ' — ' + phase.sub + '</div>' +
-      '<div class="timeline">';
-
+      '<div class="timeline-group-header"><span class="dot-badge">' + phase.icon + '</span>' +
+      phase.label + ' — ' + phase.sub + '</div><div class="timeline">';
     for (var n = 0; n < steps.length; n++) {
       var t = steps[n];
       var idx = STATUS_ORDER.indexOf(t.status);
       var cls2 = "";
       if (t.status === code) cls2 = "current";
       else if (idx >= 0 && currentIdx >= 0 && idx < currentIdx) cls2 = "done";
-      tlHtml += '<div class="step ' + cls2 + '">' +
-        '<div class="dot"></div>' +
+      tlHtml += '<div class="step ' + cls2 + '"><div class="dot"></div>' +
         '<p class="title">' + esc(t.status) + '</p>' +
-        (t.time ? '<p class="time">' + esc(t.time) + '</p>' : '') +
-        '</div>';
+        (t.time ? '<p class="time">' + esc(t.time) + '</p>' : '') + '</div>';
     }
     tlHtml += '</div></div>';
   }
   $("timelineContainer").innerHTML = tlHtml;
-
   $("btnWhatsApp").onclick = function() { openWhatsApp(d); };
 }
 
-/* =========================================================
-   WHATSAPP
-   ========================================================= */
+/* =============== WHATSAPP =============== */
 function openWhatsApp(d) {
   if (!d) d = state.currentData;
   if (!d) return;
@@ -1129,16 +1236,11 @@ function openWhatsApp(d) {
   window.open(url, "_blank");
 }
 
-/* =========================================================
-   HISTORY
-   ========================================================= */
+/* =============== HISTORY =============== */
 function addHistory(d) {
   var item = {
-    id: d.member_id,
-    name: d.full_name,
-    doc: d.document_type,
-    status: d.status_code,
-    status_code: d.status_code,
+    id: d.member_id, name: d.full_name, doc: d.document_type,
+    status: d.status_code, status_code: d.status_code,
     progress: (d.completed_count || 0) + "/" + (d.total_steps || 10),
     time: new Date().toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" })
   };
@@ -1149,7 +1251,6 @@ function addHistory(d) {
   state.history = filtered.slice(0, 20);
   try { sessionStorage.setItem("alatool_history", JSON.stringify(state.history)); } catch (e) {}
 }
-
 function renderHistory() {
   var el = $("historyList");
   if (!state.history.length) {
@@ -1162,15 +1263,11 @@ function renderHistory() {
     html += '<div class="info-row history-item" data-id="' + esc(h.id) + '" style="cursor:pointer;">' +
       '<div class="k" style="text-align:left;flex:1;">' +
       '<div style="font-weight:800;color:var(--text);">' + esc(h.id) + ' — ' + esc(h.name || "-") + '</div>' +
-      '<div style="font-size:.74rem;margin-top:2px;">' + esc(h.doc || "") + ' · ' + esc(h.progress) + ' ขั้น</div>' +
-      '</div>' +
-      '<div class="v">' +
-      '<span class="badge ' + (STATUS_BADGE_CLASS[h.status_code] || "") + '" style="font-size:.65rem;">' + esc(h.status || "-") + '</span>' +
-      '<div class="muted" style="font-size:.68rem;margin-top:4px;">' + esc(h.time) + '</div>' +
-      '</div></div>';
+      '<div style="font-size:.74rem;margin-top:2px;">' + esc(h.doc || "") + ' · ' + esc(h.progress) + ' ขั้น</div></div>' +
+      '<div class="v"><span class="badge ' + (STATUS_BADGE_CLASS[h.status_code] || "") + '" style="font-size:.65rem;">' + esc(h.status || "-") + '</span>' +
+      '<div class="muted" style="font-size:.68rem;margin-top:4px;">' + esc(h.time) + '</div></div></div>';
   }
   el.innerHTML = html;
-
   var items = el.querySelectorAll(".history-item");
   for (var k = 0; k < items.length; k++) {
     items[k].addEventListener("click", function() {
@@ -1179,7 +1276,6 @@ function renderHistory() {
     });
   }
 }
-
 function clearHistory() {
   if (!confirm("ล้างประวัติทั้งหมด?")) return;
   state.history = [];
@@ -1187,9 +1283,7 @@ function clearHistory() {
   renderHistory();
 }
 
-/* =========================================================
-   TABS
-   ========================================================= */
+/* =============== TABS =============== */
 function switchTab(tab, btn) {
   var pages = document.querySelectorAll(".page");
   for (var i = 0; i < pages.length; i++) pages[i].classList.remove("active");
@@ -1203,16 +1297,9 @@ function switchTab(tab, btn) {
   if (tab === "history") renderHistory();
 }
 
-/* =========================================================
-   INIT
-   ========================================================= */
+/* =============== INIT =============== */
 function init() {
   state.browser = detectBrowser();
-  log("App init", {
-    version: "5.2",
-    browser: state.browser
-  });
-
   renderBrowserInfo();
   showInAppBanner();
 
@@ -1225,10 +1312,7 @@ function init() {
   startGoogle();
   callHealth();
   renderHistory();
-
-  if (state.browser.isInApp) {
-    log("In-app browser detected", "Turnstile/Google may fail");
-  }
+  updateProfileUI();
 }
 
 if (document.readyState === "loading") {
