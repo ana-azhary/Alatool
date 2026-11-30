@@ -113,21 +113,16 @@
   .svc-fallback{padding:12px 14px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:10px;font-size:.75rem;color:#92400e;line-height:1.5;width:100%;}
   .svc-fallback strong{display:block;margin-bottom:6px;font-weight:800;color:#b45309;}
   .svc-fallback .retry-btn{margin-top:8px;padding:7px 14px;background:var(--primary);color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.75rem;cursor:pointer;}
-
-  /* Service tab */
   .service-hero{text-align:center;padding:14px 0 20px;}
   .service-hero .hero-icon{font-size:3.5rem;display:block;margin-bottom:10px;}
   .service-hero h2{font-size:1.2rem;font-weight:800;color:var(--primary-dark);margin:0 0 6px;}
   .service-hero p{font-size:.85rem;color:var(--muted);margin:0 0 20px;line-height:1.5;}
-  .service-hero .btn{margin-top:0;}
   .service-features{margin-top:10px;}
   .feature-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
   .feature-item:last-child{border-bottom:none;}
   .feature-item .feature-icon{width:38px;height:38px;border-radius:10px;background:rgba(15,111,191,.1);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
   .feature-item strong{display:block;font-size:.88rem;color:var(--text);margin-bottom:2px;}
   .feature-item p{margin:0;font-size:.78rem;color:var(--muted);line-height:1.5;}
-
-  /* Profile */
   .signed-out-hero{background:linear-gradient(135deg,#eff6ff,#dbeafe);border-radius:20px;padding:28px 20px;text-align:center;margin-bottom:14px;border:1px solid #bfdbfe;}
   .signed-out-hero .icon-big{font-size:2.8rem;margin-bottom:10px;display:block;}
   .signed-out-hero h2{font-size:1.05rem;font-weight:800;color:var(--primary-dark);margin:0 0 6px;}
@@ -144,8 +139,6 @@
   .profile-email{font-size:.82rem;color:rgba(255,255,255,.85);margin:0;}
   .profile-signout{margin-top:14px;padding:8px 18px;border:1.5px solid rgba(255,255,255,.5);background:rgba(255,255,255,.15);color:#fff;border-radius:10px;font-size:.8rem;font-weight:700;cursor:pointer;font-family:inherit;}
   .profile-signout:active{transform:scale(.96);}
-
-  /* Edit form */
   .edit-section{padding:14px 0;border-bottom:1px solid var(--border);}
   .edit-section:last-child{border-bottom:none;}
   .edit-section h3{font-size:.88rem;font-weight:800;margin:0 0 10px;color:var(--text);}
@@ -175,7 +168,7 @@
   .extra-files-header{display:flex;justify-content:space-between;align-items:center;margin:14px 0 10px;}
   .extra-files-header h4{margin:0;font-size:.85rem;font-weight:800;color:var(--text);}
   .edit-success{padding:10px 14px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);border-radius:10px;font-size:.82rem;color:#047857;font-weight:700;margin-bottom:14px;}
-  .upload-hint{font-size:.72rem;color:var(--muted);margin:6px 0 10px;line-height:1.4;}
+  .upload-hint{font-size:.72rem;color:var(--muted);margin:6px 0 10px;line-height:1.5;}
 </style>
 </head>
 <body>
@@ -256,14 +249,14 @@
   </div>
 </section>
 
-<!-- TAB 3: SERVICE (แทนแจ้งเตือน) -->
+<!-- TAB 3: SERVICE -->
 <section id="page-service" class="page">
   <div class="card">
     <div class="service-hero">
       <span class="hero-icon">📝</span>
       <h2>ใช้บริการของเรา</h2>
       <p>กรอกฟอร์มเพื่อส่งเอกสารจากมหาวิทยาลัย Al-Azhar<br>ถึงมือคุณภายในเวลาที่กำหนด</p>
-      <a href="./index2.html" class="btn btn-primary" style="display:flex;">
+      <a href="./index2.html" class="btn btn-primary">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
           <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
         </svg>
@@ -275,34 +268,10 @@
   <div class="card">
     <h2>ทำไมต้องใช้บริการเรา</h2>
     <div class="service-features">
-      <div class="feature-item">
-        <span class="feature-icon">📄</span>
-        <div>
-          <strong>จัดการเอกสารครบทุกขั้นตอน</strong>
-          <p>รับ-ส่งเอกสารจากมหาวิทยาลัย Al-Azhar ถึงมือคุณ</p>
-        </div>
-      </div>
-      <div class="feature-item">
-        <span class="feature-icon">💰</span>
-        <div>
-          <strong>ราคาเดียว 6,500 บาท</strong>
-          <p>รวมทุกอย่าง ไม่มีบวกเพิ่ม</p>
-        </div>
-      </div>
-      <div class="feature-item">
-        <span class="feature-icon">📱</span>
-        <div>
-          <strong>ติดตามได้ทุกขั้น</strong>
-          <p>10 ขั้นตอน ตรวจสอบได้ตลอด 24 ชม.</p>
-        </div>
-      </div>
-      <div class="feature-item">
-        <span class="feature-icon">🔒</span>
-        <div>
-          <strong>ปลอดภัยตาม PDPA</strong>
-          <p>ข้อมูลเข้ารหัส SSL ไม่เปิดเผยต่อบุคคลที่สาม</p>
-        </div>
-      </div>
+      <div class="feature-item"><span class="feature-icon">📄</span><div><strong>จัดการเอกสารครบทุกขั้นตอน</strong><p>รับ-ส่งเอกสารจากมหาวิทยาลัย Al-Azhar ถึงมือคุณ</p></div></div>
+      <div class="feature-item"><span class="feature-icon">💰</span><div><strong>ราคาเดียว 6,500 บาท</strong><p>รวมทุกอย่าง ไม่มีบวกเพิ่ม</p></div></div>
+      <div class="feature-item"><span class="feature-icon">📱</span><div><strong>ติดตามได้ทุกขั้น</strong><p>10 ขั้นตอน ตรวจสอบได้ตลอด 24 ชม.</p></div></div>
+      <div class="feature-item"><span class="feature-icon">🔒</span><div><strong>ปลอดภัยตาม PDPA</strong><p>ข้อมูลเข้ารหัส SSL ไม่เปิดเผยต่อบุคคลที่สาม</p></div></div>
     </div>
   </div>
 </section>
@@ -317,7 +286,7 @@
       <ul class="signed-out-benefits">
         <li><span>✓</span><span>แก้ไขข้อมูลที่เคยส่งไว้</span></li>
         <li><span>✓</span><span>ดูและแทนที่ไฟล์ที่ส่งผิด</span></li>
-        <li><span>✓</span><span>อัปโหลดไฟล์เพิ่มเติม</span></li>
+        <li><span>✓</span><span>อัปโหลดไฟล์เพิ่มเติม (สูงสุด 5 ไฟล์)</span></li>
         <li><span>✓</span><span>ระบบบันทึกการใช้งานถาวร</span></li>
       </ul>
       <div id="googleBtnContainer"><div class="svc-loading"><div class="spinner"></div> กำลังโหลด Google Sign-In...</div></div>
@@ -354,10 +323,11 @@
 
   <div class="card">
     <h2>เกี่ยวกับ</h2>
-    <div class="info-row"><span class="k">เวอร์ชัน</span><span class="v">5.4 — Profile + Extra Files</span></div>
+    <div class="info-row"><span class="k">เวอร์ชัน</span><span class="v">5.5 — Extra Files (multi)</span></div>
     <div class="info-row"><span class="k">Server mode</span><span class="v" id="modeLabel">กำลังตรวจสอบ...</span></div>
     <div class="info-row"><span class="k">Turnstile</span><span class="v" id="tsStatus">กำลังโหลด...</span></div>
     <div class="info-row"><span class="k">Google Sign-In</span><span class="v" id="gStatus">กำลังโหลด...</span></div>
+    <div class="info-row"><span class="k">Supabase</span><span class="v" id="sbStatus">กำลังตรวจสอบ...</span></div>
     <div class="info-row"><span class="k">เบราว์เซอร์</span><span class="v" id="brStatus" style="font-size:.72rem;">—</span></div>
   </div>
 </section>
@@ -392,7 +362,7 @@ if (!window.fetch) {
       var xhr = new XMLHttpRequest();
       xhr.open(options.method || "GET", url, true);
       if (options.headers) for (var k in options.headers) if (options.headers.hasOwnProperty(k)) xhr.setRequestHeader(k, options.headers[k]);
-      xhr.timeout = 30000;
+      xhr.timeout = 60000;
       xhr.onload = function() { resolve({ ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status, statusText: xhr.statusText, text: function() { return Promise.resolve(xhr.responseText); }, json: function() { try { return Promise.resolve(JSON.parse(xhr.responseText)); } catch (e) { return Promise.reject(e); } } }); };
       xhr.onerror = function() { reject(new Error("Network error")); };
       xhr.ontimeout = function() { reject(new Error("Request timeout")); };
@@ -401,11 +371,23 @@ if (!window.fetch) {
   };
 }
 
-/* =============== Config =============== */
+/* =============== Supabase (with guard) =============== */
 var SUPABASE_URL = "https://hnimtuvkwqkpusjnauqd.supabase.co";
 var SUPABASE_ANON_KEY = "sb_publishable_6mxz1RVlqX1mRQeM1OFrHQ_F38La_S-";
-var supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+var supabaseClient = null;
+try {
+  if (typeof supabase !== "undefined" && supabase.createClient) {
+    supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    console.log("[Supabase] initialized OK");
+  } else {
+    console.error("[Supabase] SDK not loaded — file uploads will fail");
+  }
+} catch (e) {
+  console.error("[Supabase] init error:", e);
+}
+
+/* =============== Config =============== */
 var CONFIG = {
   API_BASE: "https://alatool2027.bangcairot.workers.dev",
   TURNSTILE_SITE_KEY: "0x4AAAAAAGU1jgRsQHVrtdCU",
@@ -414,6 +396,8 @@ var CONFIG = {
   MAX_WAIT_MS: 15000,
   POLL_INTERVAL_MS: 200,
   MAX_FILE_MB: 5,
+  MAX_EXTRA_FILES: 5,
+  MAX_EXTRA_TOTAL_MB: 15,
   STORAGE_KEY: "alatool_profile_user_v1"
 };
 
@@ -436,13 +420,16 @@ function showError(msg) { $("trackError").textContent = msg; $("trackError").cla
 function hideError() { $("trackError").classList.add("hidden"); }
 function fillId(id) { $("memberId").value = id; }
 function apiUrl(path) { return (CONFIG.API_BASE || "").replace(/\/+$/, "") + path; }
-function showToast(msg) {
+
+function showToast(msg, duration) {
   var t = document.createElement("div");
   t.textContent = msg;
-  t.style.cssText = "position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#0a4f8a;color:#fff;padding:11px 20px;border-radius:100px;font-size:13px;font-weight:600;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:90vw;text-align:center;";
+  t.style.cssText = "position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#0a4f8a;color:#fff;padding:11px 20px;border-radius:100px;font-size:13px;font-weight:600;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:90vw;text-align:center;line-height:1.4;";
   document.body.appendChild(t);
-  setTimeout(function() { if (t.parentNode) t.parentNode.removeChild(t); }, 2500);
+  setTimeout(function() { if (t.parentNode) t.parentNode.removeChild(t); }, duration || 2500);
 }
+
+function setSbStatus(text) { var el = $("sbStatus"); if (el) el.textContent = text; }
 
 /* =============== Browser =============== */
 function detectBrowser() {
@@ -580,8 +567,6 @@ function handleGoogleCredential(response) {
     updateProfileUI();
     setGoogleStatus("ผ่าน ✓");
     showToast("เข้าสู่ระบบสำเร็จ");
-
-    // log to sheet (เฉพาะ login ครั้งแรกของ session)
     logProfileLogin(user);
   } catch (e) { log("Google error", e.message); }
 }
@@ -599,7 +584,6 @@ function loadProfileFromStorage() {
   return null;
 }
 function logProfileLogin(user) {
-  // log เฉพาะครั้งแรกของวัน กันสแปม
   var key = "alatool_last_login_" + (user.email || "").replace(/[^a-z0-9]/gi, "_");
   try {
     var last = localStorage.getItem(key);
@@ -701,10 +685,13 @@ function renderFilesList(files, additionalFiles) {
   }
   h += '</div>';
 
-  // Additional files
-  h += '<div class="extra-files-header"><h4>📎 ไฟล์เพิ่มเติม</h4></div>';
-  h += '<p class="upload-hint">ไฟล์อื่น ๆ ที่ต้องการแนบเพิ่ม เช่น รูปถ่ายเพิ่ม เอกสารเสริม ฯลฯ (สูงสุด 5MB / ไฟล์)</p>';
+  // Extra files section
   var extras = additionalFiles || [];
+  h += '<div class="extra-files-header">';
+  h += '<h4>📎 ไฟล์เพิ่มเติม <span style="color:var(--muted);font-weight:600;font-size:.78rem;">(' + extras.length + '/' + CONFIG.MAX_EXTRA_FILES + ')</span></h4>';
+  h += '</div>';
+  h += '<p class="upload-hint">แนบไฟล์อื่นๆ เพิ่มเติม เช่น รูปถ่าย เอกสารเสริม ฯลฯ<br>📌 สูงสุด ' + CONFIG.MAX_EXTRA_FILES + ' ไฟล์ รวมไม่เกิน ' + CONFIG.MAX_EXTRA_TOTAL_MB + 'MB</p>';
+
   if (extras.length) {
     h += '<div class="files-grid" style="margin-bottom:10px;">';
     for (var j = 0; j < extras.length; j++) {
@@ -718,7 +705,13 @@ function renderFilesList(files, additionalFiles) {
     }
     h += '</div>';
   }
-  h += '<button type="button" class="btn" style="background:rgba(15,111,191,.1);color:var(--primary);box-shadow:none;margin-top:8px;" onclick="handleUploadExtra()">➕ อัปโหลดไฟล์เพิ่มเติม</button>';
+
+  if (extras.length >= CONFIG.MAX_EXTRA_FILES) {
+    h += '<button type="button" class="btn" style="background:#e2e8f0;color:#94a3b8;box-shadow:none;margin-top:8px;cursor:not-allowed;" disabled>📎 ครบ ' + CONFIG.MAX_EXTRA_FILES + ' ไฟล์แล้ว</button>';
+  } else {
+    var left = CONFIG.MAX_EXTRA_FILES - extras.length;
+    h += '<button type="button" class="btn" style="background:rgba(15,111,191,.1);color:var(--primary);box-shadow:none;margin-top:8px;" onclick="handleUploadExtra()">➕ อัปโหลดไฟล์เพิ่มเติม (เหลือ ' + left + ' ไฟล์)</button>';
+  }
 
   return h;
 }
@@ -799,10 +792,17 @@ function handleCancelEdit() {
 /* =============== Replace file =============== */
 function handleReplaceFile(uploadId) {
   if (!state.profile.editing || !state.profile.editing.ref) { showToast("ไม่พบข้อมูลการแก้ไข"); return; }
+  if (!supabaseClient) { showToast("Supabase ไม่พร้อมใช้งาน กรุณารีเฟรชหน้า", 4000); return; }
+
   var input = document.createElement("input");
   input.type = "file"; input.accept = "image/*,.pdf";
+  input.style.display = "none";
+  document.body.appendChild(input);
+
   input.onchange = function(e) {
-    var file = e.target.files[0]; if (!file) return;
+    var file = e.target.files[0];
+    if (input.parentNode) input.parentNode.removeChild(input);
+    if (!file) return;
     if (file.size > CONFIG.MAX_FILE_MB * 1024 * 1024) { showToast("ไฟล์ใหญ่เกิน " + CONFIG.MAX_FILE_MB + "MB"); return; }
     uploadAndReplace(uploadId, file);
   };
@@ -833,47 +833,128 @@ async function uploadAndReplace(uploadId, file) {
       renderEditForm(state.profile.editing.data);
     }
     showToast("✓ แทนที่ไฟล์สำเร็จ");
-  } catch (err) { showToast("ผิดพลาด: " + err.message); }
+  } catch (err) { showToast("ผิดพลาด: " + err.message, 4000); }
 }
 
-/* =============== Extra files =============== */
+/* =============== Extra files (multi) =============== */
 function handleUploadExtra() {
-  if (!state.profile.editing || !state.profile.editing.ref) { showToast("ไม่พบข้อมูลการแก้ไข"); return; }
+  if (!state.profile.editing || !state.profile.editing.ref) {
+    showToast("ไม่พบข้อมูลการแก้ไข");
+    return;
+  }
+  if (!supabaseClient) {
+    showToast("Supabase ไม่พร้อมใช้งาน กรุณารีเฟรชหน้า", 4000);
+    return;
+  }
+
+  var current = (state.profile.editing.data && state.profile.editing.data.additional_files) || [];
+  var remaining = CONFIG.MAX_EXTRA_FILES - current.length;
+  if (remaining <= 0) {
+    showToast("ครบ " + CONFIG.MAX_EXTRA_FILES + " ไฟล์แล้ว กรุณาลบไฟล์เก่าก่อน");
+    return;
+  }
+
   var input = document.createElement("input");
-  input.type = "file"; input.accept = "image/*,.pdf";
+  input.type = "file";
+  input.accept = "image/*,.pdf";
+  input.multiple = true;
+  input.style.display = "none";
+  document.body.appendChild(input);
+
   input.onchange = function(e) {
-    var file = e.target.files[0]; if (!file) return;
-    if (file.size > CONFIG.MAX_FILE_MB * 1024 * 1024) { showToast("ไฟล์ใหญ่เกิน " + CONFIG.MAX_FILE_MB + "MB"); return; }
-    uploadExtraFile(file);
+    var files = Array.prototype.slice.call(e.target.files || []);
+    if (input.parentNode) input.parentNode.removeChild(input);
+    if (!files.length) return;
+
+    // Validate: count
+    if (files.length > remaining) {
+      showToast("เลือกได้อีก " + remaining + " ไฟล์ (มีอยู่แล้ว " + current.length + "/" + CONFIG.MAX_EXTRA_FILES + ")");
+      files = files.slice(0, remaining);
+    }
+
+    // Validate: total size
+    var totalBytes = 0;
+    for (var i = 0; i < files.length; i++) totalBytes += files[i].size;
+    var totalMB = totalBytes / (1024 * 1024);
+    if (totalMB > CONFIG.MAX_EXTRA_TOTAL_MB) {
+      showToast("ไฟล์รวม " + totalMB.toFixed(1) + "MB เกิน " + CONFIG.MAX_EXTRA_TOTAL_MB + "MB", 4000);
+      return;
+    }
+
+    uploadExtraFilesSequentially(files, current);
   };
+
   input.click();
 }
 
-async function uploadExtraFile(file) {
-  var ref = state.profile.editing.ref, user = state.profile.user || {};
-  showToast("กำลังอัปโหลด...");
-  try {
-    var ext = (file.name.split(".").pop() || "jpg").toLowerCase();
-    var safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 40);
-    var fileName = ref + "_extra_" + Date.now() + "_" + safeName;
-    var uploadRes = await supabaseClient.storage.from("documents").upload(fileName, file);
-    if (uploadRes.error) throw new Error("อัปโหลดล้มเหลว: " + uploadRes.error.message);
-    var newUrl = supabaseClient.storage.from("documents").getPublicUrl(fileName).data.publicUrl;
+async function uploadExtraFilesSequentially(files, existingExtras) {
+  var ref = state.profile.editing.ref;
+  var user = state.profile.user || {};
+  var currentExtras = existingExtras.slice();
+  var successCount = 0;
+  var failCount = 0;
+  var lastError = "";
 
-    showToast("กำลังบันทึก...");
-    var res = await fetch(apiUrl("/api/form-upload-extra"), {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ref: ref, fileName: file.name, fileUrl: newUrl, email: user.email || "", name: user.name || "" })
-    });
-    var r = await res.json();
-    if (!res.ok || !r.ok) throw new Error(r.error || "บันทึกไม่สำเร็จ");
+  for (var i = 0; i < files.length; i++) {
+    var file = files[i];
+    try {
+      showToast("กำลังอัปโหลด " + (i + 1) + "/" + files.length + ": " + file.name.slice(0, 30));
+      console.log("[Upload extra] start:", file.name, file.size);
 
-    if (state.profile.editing.data) {
-      state.profile.editing.data.additional_files = r.additional_files || [];
-      renderEditForm(state.profile.editing.data);
+      var ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+      var safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 40);
+      var fileName = ref + "_extra_" + Date.now() + "_" + i + "_" + safeName;
+
+      var uploadRes = await supabaseClient.storage.from("documents").upload(fileName, file);
+      if (uploadRes.error) throw new Error("Supabase: " + uploadRes.error.message);
+      console.log("[Upload extra] supabase OK:", fileName);
+
+      var newUrl = supabaseClient.storage.from("documents").getPublicUrl(fileName).data.publicUrl;
+      console.log("[Upload extra] public URL:", newUrl);
+
+      var res = await fetch(apiUrl("/api/form-upload-extra"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ref: ref,
+          fileName: file.name,
+          fileUrl: newUrl,
+          email: user.email || "",
+          name: user.name || ""
+        })
+      });
+
+      var text = await res.text();
+      var r;
+      try { r = JSON.parse(text); }
+      catch (e) { throw new Error("Worker HTTP " + res.status + ": " + text.slice(0, 150)); }
+
+      if (!res.ok || !r.ok) {
+        throw new Error("Worker: " + (r.error || "HTTP " + res.status));
+      }
+      console.log("[Upload extra] worker OK:", r);
+
+      currentExtras = r.additional_files || currentExtras;
+      successCount++;
+    } catch (err) {
+      console.error("[Upload extra] FAIL:", err);
+      lastError = err.message || String(err);
+      failCount++;
     }
-    showToast("✓ อัปโหลดไฟล์เพิ่มเติมสำเร็จ");
-  } catch (err) { showToast("ผิดพลาด: " + err.message); }
+  }
+
+  if (state.profile.editing && state.profile.editing.data) {
+    state.profile.editing.data.additional_files = currentExtras;
+    renderEditForm(state.profile.editing.data);
+  }
+
+  if (failCount === 0) {
+    showToast("✓ อัปโหลด " + successCount + " ไฟล์สำเร็จ");
+  } else if (successCount === 0) {
+    showToast("❌ ล้มเหลว: " + lastError, 5000);
+  } else {
+    showToast("สำเร็จ " + successCount + " / ล้มเหลว " + failCount + ": " + lastError, 5000);
+  }
 }
 
 async function handleDeleteExtra(fileId) {
@@ -892,7 +973,7 @@ async function handleDeleteExtra(fileId) {
       renderEditForm(state.profile.editing.data);
     }
     showToast("✓ ลบไฟล์สำเร็จ");
-  } catch (err) { showToast("ผิดพลาด: " + err.message); }
+  } catch (err) { showToast("ผิดพลาด: " + err.message, 4000); }
 }
 
 /* =============== Health =============== */
@@ -900,6 +981,7 @@ function callHealth() {
   fetch(apiUrl("/health")).then(function(r) { return r.json(); }).then(function(d) {
     state.serverMode = d.mode || "unknown";
     $("modeLabel").textContent = state.serverMode === "mock" ? "Mock (ทดสอบ)" : "Live (ใช้งานจริง)";
+    log("Health", d);
   }).catch(function() { state.serverMode = "unknown"; $("modeLabel").textContent = "เชื่อมต่อไม่ได้"; });
 }
 
@@ -1069,12 +1151,13 @@ function init() {
   renderBrowserInfo();
   showInAppBanner();
 
+  setSbStatus(supabaseClient ? "พร้อม ✓" : "โหลดไม่สำเร็จ");
+
   if (!state.browser.hasFetch || !state.browser.hasPromise) {
     showError("เบราว์เซอร์เก่าเกินไป — กรุณาใช้ Chrome, Firefox, Safari เวอร์ชันใหม่");
     return;
   }
 
-  // auto-restore profile from localStorage
   var saved = loadProfileFromStorage();
   if (saved) {
     state.profile.signedIn = true;
