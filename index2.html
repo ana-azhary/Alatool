@@ -1,484 +1,1325 @@
-// ============================================================
-// ALATOOL EXPRESS v7.3 — Cloudflare Worker (Sheets + Tracking)
-// ------------------------------------------------------------
-// สิ่งที่เปลี่ยนจาก v7.2:
-//   + รับ facebook_name จากฟอร์ม → บันทึกคอลัมน์ AA ใน FormSubmissions
-//   + Consent รับ boolean true/false จาก HTML → แปลงเป็น TRUE/FALSE ในชีต
-//   + Append แถวใหม่ลง รายการติดตาม (A/B/E/J/M/Y) ทุกครั้งที่ส่งฟอร์ม
-//   + สร้างคอลัมน์ Y "ไอดีไลน์" ใน รายการติดตาม อัตโนมัติถ้ายังไม่มี
-//   + USER_ENTERED → RAW (กันเบอร์/ปี/รหัส เพี้ยนเป็น .0)
-//   + Normalize memberId (ตัด .0 ท้าย) ก่อน match
-// ============================================================
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f6fbf">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>ALATOOL EXPRESS</title>
 
-const SHEETS_API = "https://sheets.googleapis.com/v4/spreadsheets";
-const TOKEN_URL = "https://oauth2.googleapis.com/token";
-const TURNSTILE_VERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 
-/* ========== 10 ขั้นตอน ========== */
-const STEPS = [
-  { idx: 13, code: "รับเอกสารจากมหาวิทยาลัย", phase: "egypt" },
-  { idx: 14, code: "ตามลายเซ็น/ประทับตรา",    phase: "egypt" },
-  { idx: 15, code: "ตรวจสอบความถูกต้อง",      phase: "egypt" },
-  { idx: 16, code: "เตรียมส่งกลับไทย",         phase: "egypt" },
-  { idx: 17, code: "ส่งออกจากอียิปต์",         phase: "egypt" },
-  { idx: 18, code: "ขนส่งระหว่างประเทศ",       phase: "intl"  },
-  { idx: 19, code: "ถึงประเทศไทย",            phase: "intl"  },
-  { idx: 20, code: "ส่งต่อไปรษณีย์ไทย",       phase: "thai"  },
-  { idx: 21, code: "กำลังนำส่ง",              phase: "thai"  },
-  { idx: 22, code: "ส่งถึงผู้รับแล้ว",          phase: "thai"  },
+<style>
+  :root{
+    --bg:#f4f6fb;--card:#fff;--primary:#0f6fbf;--primary-dark:#0a4f8a;
+    --text:#1a2332;--muted:#6b7a90;--border:#e2e8f0;
+    --success:#10b981;--warning:#f59e0b;--danger:#dc2626;
+    --wa:#25D366;--nav-h:64px;--egypt:#c9922a;--intl:#7c3aed;--thai:#0f6fbf;
+    --shadow:0 2px 12px rgba(15,111,191,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif;
+    background:var(--bg);color:var(--text);
+    padding-bottom:calc(var(--nav-h) + 8px);
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  .app-header{
+    background:linear-gradient(135deg,#0f6fbf,#42a5f5);color:#fff;
+    padding:20px 18px 26px;border-radius:0 0 24px 24px;
+    position:sticky;top:0;z-index:10;box-shadow:0 4px 18px rgba(15,111,191,.22);
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .logo{
+    width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.2);
+    display:flex;align-items:center;justify-content:center;font-weight:800;
+    border:1.5px solid rgba(255,255,255,.35);
+  }
+  .app-header h1{margin:0;font-size:1.15rem;font-weight:800;}
+  .app-header p{margin:6px 0 0;font-size:.78rem;opacity:.9;}
+
+  #inAppBanner{
+    background:linear-gradient(135deg,#fef3c7,#fde68a);
+    border:1px solid #f59e0b;border-radius:12px;
+    padding:12px 14px;margin:12px 16px 0;
+    font-size:.78rem;color:#78350f;line-height:1.5;
+  }
+  #inAppBanner strong{display:block;margin-bottom:4px;font-weight:800;}
+  #inAppBanner a{color:#0a4f8a;font-weight:700;text-decoration:underline;}
+
+  .page{padding:16px;display:none;}
+  .page.active{display:block;}
+  .card{
+    background:var(--card);border-radius:18px;padding:18px;
+    box-shadow:var(--shadow);margin-bottom:14px;border:1px solid var(--border);
+  }
+  .card h2{margin:0 0 12px;font-size:1rem;font-weight:800;}
+  .label{font-size:.82rem;color:var(--muted);margin-bottom:8px;display:block;font-weight:600;}
+  .input{
+    width:100%;padding:15px 16px;border:1.5px solid var(--border);border-radius:13px;
+    font-size:1.05rem;outline:none;background:#fbfcfe;font-family:inherit;
+    color:var(--text);letter-spacing:.5px;transition:.2s;
+  }
+  .input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(15,111,191,.13);background:#fff;}
+  .input::placeholder{color:#a9b4c4;letter-spacing:0;}
+
+  .btn{
+    width:100%;padding:15px;border:none;border-radius:13px;font-size:1rem;font-weight:800;
+    cursor:pointer;transition:.18s;margin-top:12px;font-family:inherit;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn:active{transform:scale(.975);}
+  .btn:disabled{opacity:.7;cursor:not-allowed;transform:none;}
+  .btn-primary{background:var(--primary);color:#fff;box-shadow:0 6px 16px rgba(15,111,191,.3);}
+  .btn-whatsapp{background:var(--wa);color:#fff;box-shadow:0 6px 16px rgba(37,211,102,.32);}
+
+  .progress-summary{
+    display:flex;align-items:center;gap:10px;padding:10px 14px;
+    background:rgba(15,111,191,.06);border-radius:12px;margin:10px 0 14px;
+  }
+  .progress-summary .bar{flex:1;height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;}
+  .progress-summary .bar .fill{
+    height:100%;background:linear-gradient(90deg,var(--primary),#42a5f5);
+    border-radius:999px;transition:width .5s;
+  }
+  .progress-summary .txt{font-size:.75rem;font-weight:800;color:var(--primary);}
+
+  .phase-bar{display:flex;gap:6px;margin:4px 0 18px;}
+  .phase-step{
+    flex:1;padding:10px 6px;border-radius:12px;text-align:center;
+    background:#eef2f7;color:var(--muted);font-size:.68rem;font-weight:700;
+    position:relative;border:1.5px solid transparent;transition:.3s;
+  }
+  .phase-step .icn{display:block;font-size:1.2rem;margin-bottom:2px;}
+  .phase-step.done{background:rgba(16,185,129,.12);color:#047857;border-color:rgba(16,185,129,.3);}
+  .phase-step.current{background:rgba(15,111,191,.12);color:var(--primary);border-color:var(--primary);}
+  .phase-step.done::after{content:"✓";position:absolute;top:4px;right:6px;font-size:.7rem;color:var(--success);font-weight:800;}
+
+  .timeline-group{margin:14px 0 0;}
+  .timeline-group-header{
+    display:flex;align-items:center;gap:8px;margin:8px 0 12px;
+    font-size:.78rem;font-weight:800;
+  }
+  .timeline-group-header .dot-badge{
+    width:22px;height:22px;border-radius:50%;display:flex;
+    align-items:center;justify-content:center;font-size:.7rem;color:#fff;
+  }
+  .group-egypt .dot-badge{background:var(--egypt);}
+  .group-intl .dot-badge{background:var(--intl);}
+  .group-thai .dot-badge{background:var(--thai);}
+  .group-egypt .timeline-group-header{color:var(--egypt);}
+  .group-intl .timeline-group-header{color:var(--intl);}
+  .group-thai .timeline-group-header{color:var(--thai);}
+
+  .timeline{position:relative;padding-left:30px;margin:0;}
+  .timeline::before{
+    content:"";position:absolute;left:10px;top:6px;bottom:6px;
+    width:2px;background:var(--border);
+  }
+  .step{position:relative;padding-bottom:18px;}
+  .step:last-child{padding-bottom:0;}
+  .step .dot{
+    position:absolute;left:-26px;top:2px;width:16px;height:16px;
+    border-radius:50%;background:#cbd5e1;border:2.5px solid #fff;
+    box-shadow:0 0 0 2px #cbd5e1;transition:.3s;
+  }
+  .step.done .dot{background:var(--success);box-shadow:0 0 0 2px var(--success);}
+  .step.current .dot{
+    background:var(--warning);box-shadow:0 0 0 5px rgba(245,158,11,.22);
+    animation:pulse 1.8s infinite;
+  }
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 0 5px rgba(245,158,11,.22);}
+    50%{box-shadow:0 0 0 10px rgba(245,158,11,.06);}
+  }
+  .step .title{font-size:.88rem;font-weight:800;margin:0;}
+  .step.done .title{color:var(--success);}
+  .step.current .title{color:var(--warning);}
+  .step .time{font-size:.7rem;color:var(--muted);margin:2px 0 0;}
+
+  .tracking-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px;}
+  .tracking-card{padding:12px;border-radius:12px;border:1.5px dashed var(--border);background:#fbfcfe;}
+  .tracking-card.intl{border-color:rgba(124,58,237,.4);background:rgba(124,58,237,.05);}
+  .tracking-card.domestic{border-color:rgba(15,111,191,.4);background:rgba(15,111,191,.05);}
+  .tracking-card .tc-label{font-size:.65rem;font-weight:800;color:var(--muted);}
+  .tracking-card.intl .tc-label{color:var(--intl);}
+  .tracking-card.domestic .tc-label{color:var(--thai);}
+  .tracking-card .tc-no{font-size:.9rem;font-weight:800;margin:4px 0 2px;word-break:break-all;}
+  .tracking-card .tc-carrier{font-size:.7rem;color:var(--muted);}
+
+  .info-row{
+    display:flex;justify-content:space-between;gap:12px;padding:11px 0;
+    border-bottom:1px dashed var(--border);font-size:.88rem;
+  }
+  .info-row:last-child{border-bottom:none;}
+  .info-row .k{color:var(--muted);flex-shrink:0;font-weight:500;}
+  .info-row .v{font-weight:700;text-align:right;word-break:break-word;}
+
+  .badge{
+    display:inline-block;padding:5px 12px;border-radius:999px;font-size:.72rem;
+    font-weight:800;background:rgba(15,111,191,.12);color:var(--primary);
+  }
+  .badge.success{background:rgba(16,185,129,.15);color:#047857;}
+  .badge.warning{background:rgba(245,158,11,.16);color:#b45309;}
+  .badge.danger{background:rgba(220,38,38,.14);color:#b91c1c;}
+
+  .bottom-nav{
+    position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);
+    background:rgba(255,255,255,.96);backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);border-top:1px solid var(--border);
+    display:flex;justify-content:space-around;align-items:center;z-index:50;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .nav-item{
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    font-size:.65rem;color:var(--muted);cursor:pointer;border:none;
+    background:none;padding:8px 14px;border-radius:12px;
+    font-family:inherit;font-weight:600;
+  }
+  .nav-item.active{color:var(--primary);background:rgba(15,111,191,.08);}
+  .nav-item svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;}
+
+  .debug-toggle{
+    position:fixed;top:14px;right:14px;z-index:60;background:rgba(15,23,42,.55);
+    color:#fff;border:none;border-radius:9px;padding:7px 11px;
+    font-size:.7rem;font-weight:700;cursor:pointer;
+  }
+  .debug-panel{
+    position:fixed;bottom:calc(var(--nav-h) + 8px);left:12px;right:12px;margin:0;
+    padding:12px;background:#0f172a;color:#a7f3d0;border-radius:14px;
+    font-family:ui-monospace,Menlo,monospace;font-size:.7rem;
+    white-space:pre-wrap;word-break:break-all;max-height:40vh;overflow:auto;
+    z-index:55;box-shadow:0 10px 30px rgba(0,0,0,.35);border:1px solid #1e293b;
+  }
+
+  .muted{color:var(--muted);font-size:.82rem;}
+  .center{text-align:center;}
+  .mt-2{margin-top:16px;}
+  .mt-1{margin-top:10px;}
+  .hidden{display:none!important;}
+  .error-msg{color:var(--danger);font-size:.82rem;text-align:center;margin-top:10px;font-weight:600;}
+  .divider{height:1px;background:var(--border);margin:14px 0;}
+  .row-between{display:flex;justify-content:space-between;align-items:center;}
+  .chip{
+    display:inline-block;padding:6px 12px;border-radius:9px;
+    background:rgba(15,111,191,.08);color:var(--primary);
+    font-size:.75rem;font-weight:700;margin:3px 4px;cursor:pointer;
+  }
+  .empty-state{padding:28px 12px;text-align:center;color:var(--muted);}
+  .empty-state .emoji{font-size:2.2rem;display:block;margin-bottom:8px;opacity:.6;}
+
+  #turnstile-widget{
+    display:flex;justify-content:center;margin-top:12px;
+    min-height:65px;align-items:center;
+  }
+  #googleBtnContainer{
+    display:flex;justify-content:center;margin:6px 0;
+    flex-direction:column;align-items:center;gap:8px;min-height:44px;
+  }
+
+  .svc-loading{
+    display:flex;align-items:center;gap:8px;padding:10px 14px;
+    background:#eef2f7;border-radius:10px;font-size:.75rem;color:var(--muted);
+    font-weight:600;
+  }
+  .svc-loading .spinner{
+    width:14px;height:14px;border:2px solid #cbd5e1;border-top-color:var(--primary);
+    border-radius:50%;animation:spin 0.8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .svc-fallback{
+    padding:12px 14px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);
+    border-radius:10px;font-size:.75rem;color:#92400e;line-height:1.5;width:100%;
+  }
+  .svc-fallback strong{display:block;margin-bottom:6px;font-weight:800;color:#b45309;}
+  .svc-fallback ul{margin:6px 0 0;padding-left:18px;}
+  .svc-fallback li{margin:2px 0;}
+  .svc-fallback .retry-btn{
+    margin-top:8px;padding:7px 14px;background:var(--primary);color:#fff;
+    border:none;border-radius:8px;font-weight:700;font-size:.75rem;cursor:pointer;
+  }
+
+  /* ===== PROFILE (Professional) ===== */
+  .signed-out-hero{
+    background:linear-gradient(135deg,#eff6ff,#dbeafe);
+    border-radius:20px;padding:28px 20px;text-align:center;
+    margin-bottom:14px;border:1px solid #bfdbfe;
+  }
+  .signed-out-hero .icon-big{font-size:2.8rem;margin-bottom:10px;display:block;}
+  .signed-out-hero h2{font-size:1.05rem;font-weight:800;color:var(--primary-dark);margin:0 0 6px;}
+  .signed-out-hero p{font-size:.82rem;color:var(--muted);margin:0 0 16px;line-height:1.5;}
+  .signed-out-benefits{
+    text-align:left;background:rgba(255,255,255,.7);
+    border-radius:12px;padding:12px 14px;
+    margin:0 auto 16px;max-width:280px;
+  }
+  .signed-out-benefits li{
+    font-size:.8rem;margin:5px 0;color:var(--text);
+    list-style:none;display:flex;gap:8px;align-items:flex-start;
+  }
+  .signed-out-benefits li span:first-child{color:var(--success);font-weight:800;flex-shrink:0;}
+
+  .profile-hero{
+    background:linear-gradient(135deg,#0f6fbf,#42a5f5);
+    border-radius:20px;padding:24px 20px;color:#fff;
+    text-align:center;margin-bottom:14px;position:relative;
+    overflow:hidden;box-shadow:0 8px 24px rgba(15,111,191,.25);
+  }
+  .profile-hero::before{
+    content:'';position:absolute;right:-60px;top:-60px;
+    width:140px;height:140px;border:2px solid rgba(255,255,255,.12);
+    border-radius:50%;
+  }
+  .profile-avatar-wrap{position:relative;width:80px;height:80px;margin:0 auto 12px;}
+  .profile-avatar{
+    width:80px;height:80px;border-radius:50%;
+    background:rgba(255,255,255,.2);
+    border:3px solid rgba(255,255,255,.5);
+    display:flex;align-items:center;justify-content:center;
+    font-size:2rem;font-weight:800;color:#fff;
+    overflow:hidden;
+  }
+  .profile-avatar.verified::after{
+    content:'✓';position:absolute;bottom:2px;right:2px;
+    width:22px;height:22px;background:#10b981;color:#fff;
+    border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:.8rem;font-weight:900;
+    border:2px solid #fff;
+  }
+  .profile-name{font-size:1.15rem;font-weight:800;margin:0 0 3px;}
+  .profile-email{font-size:.82rem;color:rgba(255,255,255,.85);margin:0;}
+  .profile-signout{
+    margin-top:14px;padding:8px 18px;
+    border:1.5px solid rgba(255,255,255,.5);
+    background:rgba(255,255,255,.15);color:#fff;
+    border-radius:10px;font-size:.8rem;font-weight:700;
+    cursor:pointer;font-family:inherit;
+  }
+  .profile-signout:active{transform:scale(.96);}
+
+  /* ===== EDIT FORM ===== */
+  .edit-section{padding:14px 0;border-bottom:1px solid var(--border);}
+  .edit-section:last-child{border-bottom:none;}
+  .edit-section h3{font-size:.88rem;font-weight:800;margin:0 0 10px;color:var(--text);}
+  .edit-field{margin-bottom:12px;}
+  .edit-field:last-child{margin-bottom:0;}
+  .edit-field label{display:block;font-size:.78rem;font-weight:700;color:var(--muted);margin-bottom:6px;}
+  .edit-field input,
+  .edit-field textarea{
+    width:100%;padding:11px 13px;border:1.5px solid var(--border);
+    border-radius:10px;font-size:.92rem;font-family:inherit;
+    background:#fbfcfe;color:var(--text);outline:none;transition:.2s;
+  }
+  .edit-field textarea{min-height:70px;resize:vertical;line-height:1.5;}
+  .edit-field input:focus,
+  .edit-field textarea:focus{
+    border-color:var(--primary);background:#fff;
+    box-shadow:0 0 0 3px rgba(15,111,191,.13);
+  }
+
+  .files-grid{display:grid;grid-template-columns:1fr;gap:8px;}
+  .file-item{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;
+    border-radius:10px;font-size:.84rem;text-decoration:none;
+    color:var(--text);font-weight:600;border:1.5px solid var(--border);
+    background:#fbfcfe;transition:.15s;
+  }
+  .file-item.file-done{border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.05);}
+  .file-item.file-done:hover{background:rgba(16,185,129,.1);}
+  .file-item.file-missing{opacity:.5;border-style:dashed;}
+  .file-icon{
+    width:24px;height:24px;border-radius:7px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:.7rem;font-weight:900;flex-shrink:0;
+  }
+  .file-done .file-icon{background:#10b981;color:#fff;}
+  .file-missing .file-icon{background:#e2e8f0;color:#94a3b8;}
+  .file-label{flex:1;}
+  .file-arrow{color:var(--primary);font-size:.9rem;font-weight:800;}
+
+  .edit-success{
+    padding:10px 14px;background:rgba(16,185,129,.1);
+    border:1px solid rgba(16,185,129,.3);border-radius:10px;
+    font-size:.82rem;color:#047857;font-weight:700;margin-bottom:14px;
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <div class="logo">AE</div>
+    <div>
+      <h1>ALATOOL EXPRESS</h1>
+      <p>ติดตามเอกสารสำคัญจากมหาวิทยาลัย Al-Azhar</p>
+    </div>
+  </div>
+</header>
+
+<div id="inAppBanner" class="hidden"></div>
+
+<button class="debug-toggle" onclick="toggleDebug()">🐞 Debug</button>
+
+<!-- ===== TAB 1: TRACK ===== -->
+<section id="page-track" class="page active">
+  <div class="card">
+    <label class="label" for="memberId">รหัสสมาชิก / รหัสนักศึกษา / เลขอ้างอิง</label>
+    <input id="memberId" class="input" autocomplete="off"
+           placeholder="เช่น 6501234567 หรือ AL-MX2YX28AD9O" maxlength="30"
+           onkeydown="if(event.key==='Enter')handleTrack()" />
+
+    <div id="turnstile-widget">
+      <div class="svc-loading"><div class="spinner"></div> กำลังโหลด Turnstile...</div>
+    </div>
+
+    <button id="btnTrack" class="btn btn-primary" onclick="handleTrack()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+        <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
+      </svg>
+      ติดตามสถานะ
+    </button>
+
+    <p id="trackError" class="error-msg hidden"></p>
+
+    <p class="muted center mt-1" style="font-size:.72rem;">
+      💡 ลองรหัส:
+      <span class="chip" onclick="fillId('6501112222')">6501112222</span>
+      <span class="chip" onclick="fillId('6501234567')">6501234567</span>
+      <span class="chip" onclick="fillId('6509876543')">6509876543</span>
+    </p>
+  </div>
+
+  <div id="resultCard" class="card hidden">
+    <div class="row-between" style="margin-bottom:6px;">
+      <h2 style="margin:0;">สถานะเอกสาร</h2>
+      <span id="statusBadge" class="badge">—</span>
+    </div>
+    <p id="statusDetail" class="muted" style="margin:0;font-size:.82rem;"></p>
+
+    <div class="progress-summary">
+      <div class="bar"><div class="fill" id="progressFill" style="width:0%"></div></div>
+      <span class="txt" id="progressTxt">0/10</span>
+    </div>
+
+    <div class="phase-bar" id="phaseBar"></div>
+
+    <div id="trackingGrid" class="tracking-grid hidden">
+      <div class="tracking-card intl">
+        <div class="tc-label">🌍 ระหว่างประเทศ</div>
+        <div class="tc-no" id="intlTrackingNo">—</div>
+        <div class="tc-carrier" id="intlCarrier">—</div>
+      </div>
+      <div class="tracking-card domestic">
+        <div class="tc-label">🇹🇭 ไปรษณีย์ไทย</div>
+        <div class="tc-no" id="domesticTrackingNo">—</div>
+        <div class="tc-carrier" id="domesticCarrier">—</div>
+      </div>
+    </div>
+
+    <div id="infoRows" style="margin-top:6px;"></div>
+    <div class="divider"></div>
+    <h2 style="margin:0 0 4px;font-size:.9rem;">ความคืบหน้า 10 ขั้น</h2>
+    <div id="timelineContainer"></div>
+
+    <button id="btnWhatsApp" class="btn btn-whatsapp mt-2">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M17.6 6.32A7.85 7.85 0 0012.05 4a7.94 7.94 0 00-6.9 11.9L4 20l4.2-1.1a7.9 7.9 0 003.85 1h.01a7.94 7.94 0 005.54-13.58zM12.05 18.5a6.6 6.6 0 01-3.36-.92l-.24-.14-2.5.66.67-2.44-.16-.25a6.6 6.6 0 1111.17-3.5 6.6 6.6 0 01-5.58 6.6z"/>
+      </svg>
+      สอบถามผ่าน WhatsApp
+    </button>
+  </div>
+</section>
+
+<!-- ===== TAB 2: HISTORY ===== -->
+<section id="page-history" class="page">
+  <div class="card">
+    <div class="row-between" style="margin-bottom:12px;">
+      <h2 style="margin:0;">ประวัติการค้นหา</h2>
+      <button class="chip" onclick="clearHistory()" style="margin:0;">ล้าง</button>
+    </div>
+    <div id="historyList"></div>
+  </div>
+</section>
+
+<!-- ===== TAB 3: NOTIFY ===== -->
+<section id="page-notify" class="page">
+  <div class="card">
+    <h2>แจ้งเตือน</h2>
+    <div class="info-row"><span class="k">🇹🇭 เอกสารถึงประเทศไทยแล้ว</span><span class="v muted">2 ชม.ก่อน</span></div>
+    <div class="info-row"><span class="k">✈️ ส่งออกจากอียิปต์แล้ว</span><span class="v muted">เมื่อวาน</span></div>
+    <div class="info-row"><span class="k">✍️ ตามลายเซ็นครบแล้ว</span><span class="v muted">3 วันก่อน</span></div>
+    <p class="muted center mt-2" style="font-size:.72rem;">— ข้อมูลจำลอง —</p>
+  </div>
+</section>
+
+<!-- ===== TAB 4: PROFILE ===== -->
+<section id="page-profile" class="page">
+  <!-- ✅ Signed-out view -->
+  <div id="signedOutView">
+    <div class="signed-out-hero">
+      <span class="icon-big">👤</span>
+      <h2>ยินดีต้อนรับ</h2>
+      <p>เข้าสู่ระบบด้วย Google เพื่อจัดการข้อมูลของคุณได้อย่างปลอดภัย</p>
+      <ul class="signed-out-benefits">
+        <li><span>✓</span><span>แก้ไขข้อมูลที่เคยส่งไว้</span></li>
+        <li><span>✓</span><span>ดูไฟล์เอกสารที่อัปโหลด</span></li>
+        <li><span>✓</span><span>ยืนยันตัวตนก่อนแก้ไขข้อมูล</span></li>
+      </ul>
+      <div id="googleBtnContainer">
+        <div class="svc-loading"><div class="spinner"></div> กำลังโหลด Google Sign-In...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ Signed-in view -->
+  <div id="signedInView" style="display:none;">
+    <div class="profile-hero">
+      <div class="profile-avatar-wrap">
+        <div class="profile-avatar verified" id="profileAvatar">?</div>
+      </div>
+      <h2 class="profile-name" id="profileName">—</h2>
+      <p class="profile-email" id="profileEmail">—</p>
+      <button class="profile-signout" onclick="handleSignOut()">ออกจากระบบ</button>
+    </div>
+
+    <div class="card">
+      <h2>✏️ แก้ไขข้อมูลของฉัน</h2>
+      <p class="muted" style="margin:0 0 14px; font-size:.82rem; line-height:1.5;">
+        กรอกเลขอ้างอิง (Ref) ที่ได้รับตอนส่งฟอร์ม เพื่อดึงข้อมูลและแก้ไข
+      </p>
+
+      <div id="editRefInputArea">
+        <label class="label" for="editRef">เลขอ้างอิง (Ref)</label>
+        <input id="editRef" class="input"
+               placeholder="เช่น AL-MX2YX28AD9O"
+               autocomplete="off"
+               onkeydown="if(event.key==='Enter')handleFetchForm()" />
+        <button class="btn btn-primary" id="btnFetchForm" onclick="handleFetchForm()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
+          </svg>
+          ค้นหาข้อมูล
+        </button>
+        <p id="editFetchError" class="error-msg hidden" style="margin-top:10px;"></p>
+      </div>
+
+      <div id="editFormArea" style="display:none;"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>เกี่ยวกับ</h2>
+    <div class="info-row"><span class="k">เวอร์ชัน</span><span class="v">5.2 — Profile + Edit</span></div>
+    <div class="info-row"><span class="k">Server mode</span><span class="v" id="modeLabel">กำลังตรวจสอบ...</span></div>
+    <div class="info-row"><span class="k">Turnstile</span><span class="v" id="tsStatus">กำลังโหลด...</span></div>
+    <div class="info-row"><span class="k">Google Sign-In</span><span class="v" id="gStatus">กำลังโหลด...</span></div>
+    <div class="info-row"><span class="k">เบราว์เซอร์</span><span class="v" id="brStatus" style="font-size:.72rem;">—</span></div>
+  </div>
+</section>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" data-tab="track" onclick="switchTab('track', this)">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    <span>ติดตาม</span>
+  </button>
+  <button class="nav-item" data-tab="history" onclick="switchTab('history', this)">
+    <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+    <span>ประวัติ</span>
+  </button>
+  <button class="nav-item" data-tab="notify" onclick="switchTab('notify', this)">
+    <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+    <span>แจ้งเตือน</span>
+  </button>
+  <button class="nav-item" data-tab="profile" onclick="switchTab('profile', this)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0114 0v1"/></svg>
+    <span>โปรไฟล์</span>
+  </button>
+</nav>
+
+<pre id="debugPanel" class="debug-panel hidden"></pre>
+
+<script>
+/* =========================================================
+   ALATOOL EXPRESS v5.2 — Profile + Edit (ES5-compatible)
+   ========================================================= */
+
+if (!window.fetch) {
+  window.fetch = function(url, options) {
+    options = options || {};
+    return new Promise(function(resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      xhr.open(options.method || "GET", url, true);
+      if (options.headers) {
+        for (var k in options.headers) {
+          if (options.headers.hasOwnProperty(k)) xhr.setRequestHeader(k, options.headers[k]);
+        }
+      }
+      xhr.timeout = 30000;
+      xhr.onload = function() {
+        resolve({
+          ok: xhr.status >= 200 && xhr.status < 300,
+          status: xhr.status, statusText: xhr.statusText,
+          text: function() { return Promise.resolve(xhr.responseText); },
+          json: function() {
+            try { return Promise.resolve(JSON.parse(xhr.responseText)); }
+            catch (e) { return Promise.reject(e); }
+          }
+        });
+      };
+      xhr.onerror = function() { reject(new Error("Network error")); };
+      xhr.ontimeout = function() { reject(new Error("Request timeout")); };
+      xhr.send(options.body || null);
+    });
+  };
+}
+
+var CONFIG = {
+  API_BASE: "https://alatool2027.bangcairot.workers.dev",
+  TURNSTILE_SITE_KEY: "0x4AAAAAAGU1jgRsQHVrtdCU",
+  GOOGLE_CLIENT_ID: "215572172021-m73ue91bp2vmo4c12l1bk4sngvmar2ni.apps.googleusercontent.com",
+  DEBUG: true,
+  MAX_WAIT_MS: 15000,
+  POLL_INTERVAL_MS: 200
+};
+
+var state = {
+  browser: {},
+  serverMode: "unknown",
+  turnstile: { loaded: false, failed: false, token: "", rendered: false },
+  google: { loaded: false, failed: false, rendered: false },
+  currentData: null,
+  history: [],
+  profile: { signedIn: false, user: null, editing: null }
+};
+
+try { state.history = JSON.parse(sessionStorage.getItem("alatool_history") || "[]"); } catch (e) { state.history = []; }
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  if (s == null) s = "";
+  return String(s).replace(/[&<>"']/g, function(c) {
+    return ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c];
+  });
+}
+function log(label, payload) {
+  if (!CONFIG.DEBUG) return;
+  var el = $("debugPanel");
+  if (!el) return;
+  var stamp = new Date().toLocaleTimeString("th-TH");
+  var body = typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
+  el.textContent += "[" + stamp + "] " + label + "\n" + body + "\n\n";
+  el.scrollTop = el.scrollHeight;
+}
+function toggleDebug() { $("debugPanel").classList.toggle("hidden"); }
+function showError(msg) { $("trackError").textContent = msg; $("trackError").classList.remove("hidden"); }
+function hideError() { $("trackError").classList.add("hidden"); }
+function fillId(id) { $("memberId").value = id; }
+function apiUrl(path) {
+  var base = (CONFIG.API_BASE || "").replace(/\/+$/, "");
+  return base + path;
+}
+function showToast(msg) {
+  var t = document.createElement("div");
+  t.textContent = msg;
+  t.style.cssText = "position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#0a4f8a;color:#fff;padding:11px 20px;border-radius:100px;font-size:13px;font-weight:600;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:90vw;text-align:center;";
+  document.body.appendChild(t);
+  setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 2500);
+}
+
+/* =============== BROWSER =============== */
+function detectBrowser() {
+  var ua = navigator.userAgent || "";
+  var ual = ua.toLowerCase();
+  var b = {
+    ua: ua,
+    isMobile: /mobile|android|iphone|ipad|ipod|blackberry|windows phone/.test(ual),
+    isIOS: /iphone|ipad|ipod/.test(ual),
+    isAndroid: /android/.test(ual),
+    isSafari: /safari/.test(ual) && !/chrome|crios|fxios|edgios/.test(ual),
+    isChrome: /chrome|crios/.test(ual) && !/edg/.test(ual),
+    isFirefox: /firefox|fxios/.test(ual),
+    isEdge: /edg/.test(ual),
+    isSamsung: /samsungbrowser/.test(ual),
+    isLine: /line\/|liff/.test(ual),
+    isFacebook: /fban|fbav|fb_iab/.test(ual),
+    isInstagram: /instagram/.test(ual),
+    isTikTok: /musical_ly|tiktok/.test(ual),
+    isBrave: typeof navigator.brave !== "undefined",
+    hasFetch: typeof fetch === "function",
+    hasPromise: typeof Promise === "function"
+  };
+  b.isInApp = b.isLine || b.isFacebook || b.isInstagram || b.isTikTok;
+  return b;
+}
+function renderBrowserInfo() {
+  var b = state.browser;
+  var label = "Unknown";
+  if (b.isLine) label = "LINE in-app";
+  else if (b.isFacebook) label = "Facebook in-app";
+  else if (b.isInstagram) label = "Instagram in-app";
+  else if (b.isTikTok) label = "TikTok in-app";
+  else if (b.isBrave) label = "Brave";
+  else if (b.isEdge) label = "Edge";
+  else if (b.isFirefox) label = "Firefox";
+  else if (b.isSamsung) label = "Samsung Internet";
+  else if (b.isChrome) label = "Chrome";
+  else if (b.isSafari) label = "Safari";
+  if (b.isIOS) label += " / iOS";
+  else if (b.isAndroid) label += " / Android";
+  var el = $("brStatus");
+  if (el) el.textContent = label;
+}
+function showInAppBanner() {
+  var b = state.browser;
+  if (!b.isInApp) return;
+  var appName = b.isLine ? "LINE" : (b.isFacebook ? "Facebook" : (b.isInstagram ? "Instagram" : "TikTok"));
+  var banner = $("inAppBanner");
+  banner.innerHTML =
+    '<strong>⚠️ คุณกำลังใช้งานในแอป ' + appName + '</strong>' +
+    'เพื่อประสบการณ์ที่ดีที่สุด แนะนำให้เปิดในเบราว์เซอร์หลัก (Safari/Chrome) โดย:' +
+    '<ul style="margin:6px 0 0;padding-left:18px;">' +
+    '<li>แตะ <b>⋯</b> ที่มุมขวาบน</li>' +
+    '<li>เลือก <b>"เปิดในเบราว์เซอร์"</b></li>' +
+    '</ul>';
+  banner.classList.remove("hidden");
+}
+
+/* =============== TURNSTILE =============== */
+function setTurnstileStatus(text) { var el = $("tsStatus"); if (el) el.textContent = text; }
+function startTurnstile() {
+  state.turnstile.failed = false;
+  state.turnstile.token = "";
+  state.turnstile.rendered = false;
+  $("turnstile-widget").innerHTML = '<div class="svc-loading"><div class="spinner"></div> กำลังโหลด Turnstile...</div>';
+  setTurnstileStatus("กำลังโหลด...");
+  var elapsed = 0;
+  var check = setInterval(function() {
+    elapsed += CONFIG.POLL_INTERVAL_MS;
+    if (window.turnstile && typeof window.turnstile.render === "function") {
+      clearInterval(check);
+      renderTurnstileWidget();
+      return;
+    }
+    if (elapsed >= CONFIG.MAX_WAIT_MS) {
+      clearInterval(check);
+      state.turnstile.failed = true;
+      showTurnstileFallback("โหลด Turnstile ไม่สำเร็จหลังรอ " + (CONFIG.MAX_WAIT_MS / 1000) + " วินาที");
+      setTurnstileStatus("โหลดไม่สำเร็จ");
+    }
+  }, CONFIG.POLL_INTERVAL_MS);
+}
+function renderTurnstileWidget() {
+  try {
+    var container = $("turnstile-widget");
+    container.innerHTML = "";
+    window.turnstile.render(container, {
+      sitekey: CONFIG.TURNSTILE_SITE_KEY,
+      theme: "light", size: "normal", language: "th",
+      callback: function(token) {
+        state.turnstile.token = token;
+        setTurnstileStatus("ผ่าน ✓");
+      },
+      "error-callback": function(code) {
+        state.turnstile.token = "";
+        setTurnstileStatus("ผิดพลาด");
+        showTurnstileFallback("Turnstile error (code: " + code + ")");
+      },
+      "expired-callback": function() { state.turnstile.token = ""; setTurnstileStatus("หมดอายุ"); }
+    });
+    state.turnstile.loaded = true;
+    state.turnstile.rendered = true;
+  } catch (e) {
+    showTurnstileFallback("แสดงผลไม่ได้: " + e.message);
+    setTurnstileStatus("ผิดพลาด");
+  }
+}
+function showTurnstileFallback(msg) {
+  $("turnstile-widget").innerHTML =
+    '<div class="svc-fallback"><strong>⚠️ Turnstile ไม่พร้อมใช้งาน</strong>' +
+    esc(msg) +
+    '<ul><li>ปิด AdBlock / Brave Shields</li><li>เปิดใน Safari หรือ Chrome</li></ul>' +
+    '<button type="button" class="retry-btn" onclick="retryTurnstile()">🔄 ลองอีกครั้ง</button></div>';
+}
+function retryTurnstile() {
+  var old = document.querySelectorAll('script[src*="turnstile"]');
+  for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+  try { delete window.turnstile; } catch (e) {}
+  window.turnstile = undefined;
+  var s = document.createElement("script");
+  s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?t=" + Date.now();
+  s.async = true;
+  document.head.appendChild(s);
+  startTurnstile();
+}
+
+/* =============== GOOGLE =============== */
+function setGoogleStatus(text) { var el = $("gStatus"); if (el) el.textContent = text; }
+function startGoogle() {
+  state.google.failed = false;
+  state.google.rendered = false;
+  $("googleBtnContainer").innerHTML = '<div class="svc-loading"><div class="spinner"></div> กำลังโหลด Google Sign-In...</div>';
+  setGoogleStatus("กำลังโหลด...");
+  var elapsed = 0;
+  var check = setInterval(function() {
+    elapsed += CONFIG.POLL_INTERVAL_MS;
+    if (window.google && window.google.accounts && window.google.accounts.id) {
+      clearInterval(check);
+      renderGoogleButton();
+      return;
+    }
+    if (elapsed >= CONFIG.MAX_WAIT_MS) {
+      clearInterval(check);
+      state.google.failed = true;
+      showGoogleFallback("โหลด Google ไม่สำเร็จหลังรอ " + (CONFIG.MAX_WAIT_MS / 1000) + " วินาที");
+      setGoogleStatus("โหลดไม่สำเร็จ");
+    }
+  }, CONFIG.POLL_INTERVAL_MS);
+}
+function renderGoogleButton() {
+  try {
+    var container = $("googleBtnContainer");
+    container.innerHTML = "";
+    window.google.accounts.id.initialize({
+      client_id: CONFIG.GOOGLE_CLIENT_ID,
+      callback: handleGoogleCredential,
+      auto_select: false,
+      cancel_on_tap_outside: true,
+      ux_mode: "popup"
+    });
+    window.google.accounts.id.renderButton(container, {
+      type: "standard", size: "large", theme: "outline",
+      text: "sign_in_with_google", shape: "rectangular",
+      logo_alignment: "left", width: 280
+    });
+    state.google.loaded = true;
+    state.google.rendered = true;
+    setGoogleStatus("พร้อม ✓");
+  } catch (e) {
+    showGoogleFallback("แสดงผลไม่ได้: " + e.message);
+    setGoogleStatus("ผิดพลาด");
+  }
+}
+function showGoogleFallback(msg) {
+  $("googleBtnContainer").innerHTML =
+    '<div class="svc-fallback"><strong>⚠️ Google Sign-In ไม่พร้อมใช้งาน</strong>' +
+    esc(msg) +
+    '<ul><li>ปิด AdBlock / Tracking Protection</li><li>ลองเปิดใน Safari หรือ Chrome</li></ul>' +
+    '<button type="button" class="retry-btn" onclick="retryGoogle()">🔄 ลองอีกครั้ง</button></div>';
+}
+function retryGoogle() {
+  var old = document.querySelectorAll('script[src*="accounts.google.com"]');
+  for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+  try { delete window.google; } catch (e) {}
+  window.google = undefined;
+  var s = document.createElement("script");
+  s.src = "https://accounts.google.com/gsi/client?t=" + Date.now();
+  s.async = true;
+  document.head.appendChild(s);
+  startGoogle();
+}
+function handleGoogleCredential(response) {
+  if (!response || !response.credential) return;
+  try {
+    var parts = response.credential.split(".");
+    if (parts.length !== 3) throw new Error("Invalid JWT");
+    var base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    while (base64.length % 4) base64 += "=";
+    var p = JSON.parse(atob(base64));
+
+    state.profile.signedIn = true;
+    state.profile.user = {
+      name: p.name || "ผู้ใช้ Google",
+      email: p.email || "",
+      picture: p.picture || "",
+      sub: p.sub || ""
+    };
+    updateProfileUI();
+    setGoogleStatus("ผ่าน ✓");
+    showToast("เข้าสู่ระบบสำเร็จ");
+  } catch (e) {
+    log("Google decode error", e.message);
+  }
+}
+function handleSignOut() {
+  if (window.google && window.google.accounts && window.google.accounts.id) {
+    try { window.google.accounts.id.disableAutoSelect(); } catch (e) {}
+  }
+  state.profile.signedIn = false;
+  state.profile.user = null;
+  state.profile.editing = null;
+  updateProfileUI();
+  // reset edit
+  var formArea = $("editFormArea");
+  if (formArea) { formArea.style.display = "none"; formArea.innerHTML = ""; }
+  var inputArea = $("editRefInputArea");
+  if (inputArea) inputArea.style.display = "block";
+  var refInput = $("editRef");
+  if (refInput) refInput.value = "";
+  showToast("ออกจากระบบแล้ว");
+}
+function updateProfileUI() {
+  var outView = $("signedOutView");
+  var inView = $("signedInView");
+  if (!outView || !inView) return;
+
+  if (state.profile.signedIn && state.profile.user) {
+    outView.style.display = "none";
+    inView.style.display = "block";
+
+    var u = state.profile.user;
+    $("profileName").textContent = u.name;
+    $("profileEmail").textContent = u.email;
+
+    var av = $("profileAvatar");
+    if (u.picture) {
+      av.innerHTML = '<img src="' + esc(u.picture) + '" alt="" style="width:100%;height:100%;object-fit:cover;">';
+    } else {
+      av.textContent = (u.name || "?").charAt(0).toUpperCase();
+    }
+  } else {
+    outView.style.display = "block";
+    inView.style.display = "none";
+  }
+}
+
+/* =============== EDIT FORM =============== */
+function handleFetchForm() {
+  var ref = ($("editRef").value || "").trim();
+  var btn = $("btnFetchForm");
+  var errEl = $("editFetchError");
+
+  errEl.classList.add("hidden");
+  errEl.textContent = "";
+
+  if (!ref) {
+    errEl.textContent = "กรุณากรอกเลขอ้างอิง";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  btn.disabled = true;
+  var oldHtml = btn.innerHTML;
+  btn.innerHTML = '<div class="spinner" style="width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite;"></div> กำลังค้นหา...';
+
+  fetch(apiUrl("/api/form-get"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ref: ref })
+  })
+    .then(function(r) { return r.json().then(function(j){ return { ok: r.ok, status: r.status, json: j }; }); })
+    .then(function(r) {
+      if (!r.ok || !r.json.ok) throw new Error(r.json.error || "เกิดข้อผิดพลาด");
+      renderEditForm(r.json.data);
+    })
+    .catch(function(e) {
+      errEl.textContent = e.message;
+      errEl.classList.remove("hidden");
+    })
+    .then(function() {
+      btn.disabled = false;
+      btn.innerHTML = oldHtml;
+    });
+}
+
+function editField(id, label, value, dir, type) {
+  var v = esc(value || "");
+  var dirAttr = dir === "rtl" ? ' dir="rtl"' : "";
+  var h = '<div class="edit-field">';
+  h += '<label for="edit_' + id + '">' + esc(label) + '</label>';
+  if (type === "textarea") {
+    h += '<textarea id="edit_' + id + '" data-edit-field="' + id + '"' + dirAttr + '>' + v + '</textarea>';
+  } else {
+    h += '<input type="text" id="edit_' + id + '" data-edit-field="' + id + '"' + dirAttr + ' value="' + v + '">';
+  }
+  h += '</div>';
+  return h;
+}
+
+function renderFilesList(files) {
+  var labels = {
+    u1: "ใบอีซอล", u2: "หน้าพาสปอร์ต", u3: "หลักฐานจบ",
+    u4: "บัตรนักศึกษา", u5: "รูปถ่าย 2 นิ้ว", u6: "ใบเตากีล", u7: "ชาฮาดะห์มีล้าด"
+  };
+  var keys = ["u1","u2","u3","u4","u5","u6","u7"];
+  var h = '<div class="files-grid">';
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    var url = files[k];
+    if (url) {
+      h += '<a href="' + esc(url) + '" target="_blank" rel="noopener" class="file-item file-done">';
+      h += '<span class="file-icon">✓</span>';
+      h += '<span class="file-label">' + (i+1) + ". " + esc(labels[k]) + '</span>';
+      h += '<span class="file-arrow">↗</span></a>';
+    } else {
+      h += '<div class="file-item file-missing"><span class="file-icon">—</span>';
+      h += '<span class="file-label">' + (i+1) + ". " + esc(labels[k]) + '</span></div>';
+    }
+  }
+  h += '</div>';
+  return h;
+}
+
+function renderEditForm(data) {
+  var h = '';
+  h += '<div class="edit-success">✓ พบข้อมูล: ' + esc(data.th_name || "(ไม่มีชื่อ)") + ' (Ref: ' + esc(data.ref) + ')</div>';
+
+  h += '<div class="edit-section"><h3>👤 ชื่อ-สกุล</h3>';
+  h += editField("ar_name", "ชื่อ-สกุล (อาหรับ)", data.ar_name, "rtl");
+  h += editField("th_name", "ชื่อ-สกุล (ไทย)", data.th_name);
+  h += editField("en_name", "ชื่อ-สกุล (อังกฤษ)", data.en_name);
+  h += editField("father_en", "ชื่อบิดา (อังกฤษ)", data.father_en);
+  h += '</div>';
+
+  h += '<div class="edit-section"><h3>📞 ช่องทางติดต่อ</h3>';
+  h += editField("whatsapp_phone", "เบอร์ WhatsApp", data.whatsapp_phone);
+  h += editField("line_id", "Line ID", data.line_id);
+  h += editField("facebook_name", "Facebook", data.facebook_name);
+  h += editField("phone", "เบอร์โทร (ไทย)", data.phone);
+  h += '</div>';
+
+  h += '<div class="edit-section"><h3>📦 ที่อยู่จัดส่ง</h3>';
+  h += editField("receiver", "ชื่อผู้รับ", data.receiver);
+  h += editField("address_full", "ที่อยู่ (รวม)", data.address_full, "", "textarea");
+  h += '</div>';
+
+  h += '<div class="edit-section"><h3>📎 ไฟล์ที่อัปโหลดแล้ว</h3>';
+  h += renderFilesList(data.files || {});
+  h += '</div>';
+
+  h += '<div style="display:flex; gap:8px; margin-top:14px;">';
+  h += '<button class="btn btn-primary" id="btnSaveEdit" onclick="handleSaveEdit()" style="margin:0;">💾 บันทึกการแก้ไข</button>';
+  h += '<button class="btn" onclick="handleCancelEdit()" style="margin:0;background:#e2e8f0;color:#1a2332;">ยกเลิก</button>';
+  h += '</div>';
+
+  $("editFormArea").innerHTML = h;
+  $("editFormArea").style.display = "block";
+  $("editRefInputArea").style.display = "none";
+
+  state.profile.editing = { ref: data.ref };
+}
+
+function handleSaveEdit() {
+  if (!state.profile.editing || !state.profile.editing.ref) {
+    showToast("ไม่พบข้อมูลการแก้ไข");
+    return;
+  }
+  var fields = {};
+  var inputs = document.querySelectorAll("[data-edit-field]");
+  for (var i = 0; i < inputs.length; i++) {
+    fields[inputs[i].getAttribute("data-edit-field")] = (inputs[i].value || "").trim();
+  }
+  var btn = $("btnSaveEdit");
+  btn.disabled = true;
+  var oldHtml = btn.innerHTML;
+  btn.innerHTML = "⏳ กำลังบันทึก...";
+
+  fetch(apiUrl("/api/form-update"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ref: state.profile.editing.ref, fields: fields })
+  })
+    .then(function(r) { return r.json().then(function(j){ return { ok: r.ok, json: j }; }); })
+    .then(function(r) {
+      if (!r.ok || !r.json.ok) throw new Error(r.json.error || "บันทึกไม่สำเร็จ");
+      showToast("✓ บันทึกสำเร็จแล้ว");
+      handleCancelEdit();
+    })
+    .catch(function(e) {
+      showToast("ผิดพลาด: " + e.message);
+      btn.disabled = false;
+      btn.innerHTML = oldHtml;
+    });
+}
+
+function handleCancelEdit() {
+  state.profile.editing = null;
+  $("editFormArea").style.display = "none";
+  $("editFormArea").innerHTML = "";
+  $("editRefInputArea").style.display = "block";
+  $("editRef").value = "";
+  $("editFetchError").classList.add("hidden");
+}
+
+/* =============== SERVER HEALTH =============== */
+function callHealth() {
+  fetch(apiUrl("/health"), { method: "GET" })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      state.serverMode = d.mode || "unknown";
+      $("modeLabel").textContent = state.serverMode === "mock" ? "Mock (ทดสอบ)" : "Live (ใช้งานจริง)";
+    })
+    .catch(function() {
+      state.serverMode = "unknown";
+      $("modeLabel").textContent = "เชื่อมต่อไม่ได้";
+    });
+}
+
+/* =============== TRACK API =============== */
+function handleTrack() {
+  var memberId = $("memberId").value.trim();
+  var btn = $("btnTrack");
+  hideError();
+
+  if (!memberId) return showError("กรุณากรอกรหัสหรือเลขอ้างอิง");
+  // ✅ รับทั้งตัวเลข ตัวอักษร และขีด
+  if (!/^[A-Za-z0-9\-_]{4,30}$/.test(memberId)) {
+    return showError("รหัสต้องเป็นตัวอักษร/ตัวเลข 4–30 ตัว");
+  }
+
+  var needTurnstile = CONFIG.TURNSTILE_SITE_KEY && state.serverMode !== "mock";
+  if (needTurnstile && !state.turnstile.token && !state.turnstile.failed) {
+    return showError("กรุณายืนยัน Turnstile ก่อน");
+  }
+
+  btn.disabled = true;
+  btn.textContent = "กำลังตรวจสอบ...";
+  $("resultCard").classList.add("hidden");
+
+  fetch(apiUrl("/api/track"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ memberId: memberId, turnstileToken: state.turnstile.token || "" })
+  })
+    .then(function(res) {
+      return res.json().then(function(j) { return { ok: res.ok, status: res.status, json: j }; });
+    })
+    .then(function(r) {
+      if (!r.ok) {
+        var err = r.json.error || "เกิดข้อผิดพลาด";
+        if (r.status === 401) err += " (ลองใช้เบราว์เซอร์อื่น หรือรีเฟรชหน้า)";
+        throw new Error(err);
+      }
+      var data = r.json.data || r.json;
+      state.currentData = data;
+      renderResult(data);
+      addHistory(data);
+      if (window.turnstile && !state.turnstile.failed) {
+        try { window.turnstile.reset(); } catch (e) {}
+      }
+      state.turnstile.token = "";
+    })
+    .catch(function(e) { showError(e.message); })
+    .then(function() {
+      btn.disabled = false;
+      btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg> ติดตามสถานะ';
+    });
+}
+
+/* =============== RENDER RESULT =============== */
+var STATUS_ORDER = [
+  "รับเอกสารจากมหาวิทยาลัย","ตามลายเซ็น/ประทับตรา","ตรวจสอบความถูกต้อง",
+  "เตรียมส่งกลับไทย","ส่งออกจากอียิปต์","ขนส่งระหว่างประเทศ",
+  "ถึงประเทศไทย","ส่งต่อไปรษณีย์ไทย","กำลังนำส่ง","ส่งถึงผู้รับแล้ว"
+];
+var STATUS_BADGE_CLASS = {
+  "รับเอกสารจากมหาวิทยาลัย":"","ตามลายเซ็น/ประทับตรา":"warning","ตรวจสอบความถูกต้อง":"warning",
+  "เตรียมส่งกลับไทย":"warning","ส่งออกจากอียิปต์":"warning","ขนส่งระหว่างประเทศ":"warning",
+  "ถึงประเทศไทย":"","ส่งต่อไปรษณีย์ไทย":"","กำลังนำส่ง":"warning","ส่งถึงผู้รับแล้ว":"success"
+};
+var PHASES = [
+  { key:"egypt", label:"ต้นทาง", sub:"อียิปต์", icon:"🏛️", color:"egypt",
+    statuses:["รับเอกสารจากมหาวิทยาลัย","ตามลายเซ็น/ประทับตรา","ตรวจสอบความถูกต้อง","เตรียมส่งกลับไทย","ส่งออกจากอียิปต์"] },
+  { key:"intl", label:"ระหว่างประเทศ", sub:"ขนส่ง", icon:"✈️", color:"intl",
+    statuses:["ขนส่งระหว่างประเทศ","ถึงประเทศไทย"] },
+  { key:"thai", label:"ปลายทาง", sub:"ไปรษณีย์ไทย", icon:"🏠", color:"thai",
+    statuses:["ส่งต่อไปรษณีย์ไทย","กำลังนำส่ง","ส่งถึงผู้รับแล้ว"] }
 ];
 
-const PHASE_LABEL = { egypt: "ต้นทาง (อียิปต์)", intl: "ระหว่างประเทศ", thai: "ปลายทาง (ไปรษณีย์ไทย)" };
+function renderResult(d) {
+  $("resultCard").classList.remove("hidden");
+  var code = d.status_code || "";
+  var badge = $("statusBadge");
+  badge.textContent = code || "—";
+  badge.className = "badge " + (STATUS_BADGE_CLASS[code] || "");
+  $("statusDetail").textContent = d.status_detail || "";
 
-/* ========== Utilities ========== */
-function b64urlEncode(bytes) {
-  let str = typeof bytes === "string" ? bytes : String.fromCharCode.apply(null, new Uint8Array(bytes));
-  return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  var done = d.completed_count || 0;
+  var total = d.total_steps || 10;
+  $("progressFill").style.width = Math.round((done / total) * 100) + "%";
+  $("progressTxt").textContent = done + "/" + total;
+
+  var cur = -1;
+  for (var i = 0; i < PHASES.length; i++) {
+    if (PHASES[i].statuses.indexOf(code) >= 0) { cur = i; break; }
+  }
+  var phaseHtml = "";
+  for (var j = 0; j < PHASES.length; j++) {
+    var p = PHASES[j];
+    var cls = j < cur ? "done" : (j === cur ? "current" : "");
+    phaseHtml += '<div class="phase-step ' + cls + '"><span class="icn">' + p.icon + '</span>' + p.label +
+      '<div style="font-size:.6rem;font-weight:600;opacity:.75;margin-top:2px;">' + p.sub + '</div></div>';
+  }
+  $("phaseBar").innerHTML = phaseHtml;
+
+  var grid = $("trackingGrid");
+  var hasI = d.intl_tracking_no && d.intl_tracking_no.trim();
+  var hasD = d.domestic_tracking_no && d.domestic_tracking_no.trim();
+  if (!hasI && !hasD) {
+    grid.classList.add("hidden");
+  } else {
+    grid.classList.remove("hidden");
+    $("intlTrackingNo").textContent = hasI || "— รอยืนยัน —";
+    $("intlCarrier").textContent = d.intl_carrier || "ระหว่างประเทศ";
+    $("domesticTrackingNo").textContent = hasD || "— รอยืนยัน —";
+    $("domesticCarrier").textContent = d.domestic_carrier || "ไปรษณีย์ไทย";
+  }
+
+  var rows = [
+    ["ผู้รับ", d.full_name],
+    ["ประเภทเอกสาร", d.document_type],
+    ["เลขที่เอกสาร", d.document_no],
+    ["ที่อยู่จัดส่ง", d.delivery_address],
+    ["อัปเดตล่าสุด", d.updated_at],
+    ["คาดว่าจะถึง", d.eta],
+    ["หมายเหตุ", d.note]
+  ];
+  var infoHtml = "";
+  for (var k = 0; k < rows.length; k++) {
+    if (!rows[k][1]) continue;
+    infoHtml += '<div class="info-row"><span class="k">' + esc(rows[k][0]) + '</span><span class="v">' + esc(rows[k][1]) + '</span></div>';
+  }
+  $("infoRows").innerHTML = infoHtml;
+
+  var items = (d.timeline && d.timeline.length) ? d.timeline : [];
+  var currentIdx = STATUS_ORDER.indexOf(code);
+  var tlHtml = "";
+  for (var p1 = 0; p1 < PHASES.length; p1++) {
+    var phase = PHASES[p1];
+    var steps = [];
+    for (var m = 0; m < items.length; m++) {
+      if (phase.statuses.indexOf(items[m].status) >= 0) steps.push(items[m]);
+    }
+    if (!steps.length) continue;
+    tlHtml += '<div class="timeline-group group-' + phase.color + '">' +
+      '<div class="timeline-group-header"><span class="dot-badge">' + phase.icon + '</span>' +
+      phase.label + ' — ' + phase.sub + '</div><div class="timeline">';
+    for (var n = 0; n < steps.length; n++) {
+      var t = steps[n];
+      var idx = STATUS_ORDER.indexOf(t.status);
+      var cls2 = "";
+      if (t.status === code) cls2 = "current";
+      else if (idx >= 0 && currentIdx >= 0 && idx < currentIdx) cls2 = "done";
+      tlHtml += '<div class="step ' + cls2 + '"><div class="dot"></div>' +
+        '<p class="title">' + esc(t.status) + '</p>' +
+        (t.time ? '<p class="time">' + esc(t.time) + '</p>' : '') + '</div>';
+    }
+    tlHtml += '</div></div>';
+  }
+  $("timelineContainer").innerHTML = tlHtml;
+  $("btnWhatsApp").onclick = function() { openWhatsApp(d); };
 }
 
-async function importPrivateKey(pem) {
-  const cleaned = pem.replace(/\\n/g, "\n");
-  const pemContents = cleaned
-    .replace("-----BEGIN PRIVATE KEY-----", "")
-    .replace("-----END PRIVATE KEY-----", "")
-    .replace(/\s/g, "");
-  const binary = Uint8Array.from(atob(pemContents), (c) => c.charCodeAt(0));
-  return crypto.subtle.importKey(
-    "pkcs8",
-    binary.buffer,
-    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-    false,
-    ["sign"]
-  );
+/* =============== WHATSAPP =============== */
+function openWhatsApp(d) {
+  if (!d) d = state.currentData;
+  if (!d) return;
+  var lines = [
+    "สวัสดีครับ/ค่ะ ต้องการสอบถามสถานะเอกสาร", "",
+    "👤 ชื่อ: " + (d.full_name || "-"),
+    "🆔 รหัส: " + (d.member_id || "-"),
+    "📄 เอกสาร: " + (d.document_type || "-"),
+    "🔖 เลขที่: " + (d.document_no || "-"), "",
+    "📍 สถานะปัจจุบัน:",
+    "   " + (d.status_code || "-"),
+    "   (" + (d.completed_count || 0) + "/" + (d.total_steps || 10) + " ขั้น)", ""
+  ];
+  if (d.intl_tracking_no) lines.push("🌍 พัสดุระหว่างประเทศ: " + d.intl_tracking_no + " (" + (d.intl_carrier || "") + ")");
+  if (d.domestic_tracking_no) lines.push("🇹🇭 พัสดุไทย: " + d.domestic_tracking_no + " (" + (d.domestic_carrier || "") + ")");
+  if (d.eta) lines.push("🎯 คาดถึง: " + d.eta);
+  lines.push("", "รบกวนสอบถามความคืบหน้าครับ/ค่ะ");
+  var phone = (d.whatsapp_phone || "").replace(/[^\d]/g, "");
+  var url = phone
+    ? "https://wa.me/" + phone + "?text=" + encodeURIComponent(lines.join("\n"))
+    : "https://wa.me/?text=" + encodeURIComponent(lines.join("\n"));
+  window.open(url, "_blank");
 }
 
-async function createJWT(env) {
-  const now = Math.floor(Date.now() / 1000);
-  const header = { alg: "RS256", typ: "JWT", kid: env.GOOGLE_PRIVATE_KEY_ID };
-  const payload = {
-    iss: env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
-    scope: "https://www.googleapis.com/auth/spreadsheets",
-    aud: TOKEN_URL,
-    exp: now + 3600,
-    iat: now,
+/* =============== HISTORY =============== */
+function addHistory(d) {
+  var item = {
+    id: d.member_id, name: d.full_name, doc: d.document_type,
+    status: d.status_code, status_code: d.status_code,
+    progress: (d.completed_count || 0) + "/" + (d.total_steps || 10),
+    time: new Date().toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" })
   };
-  const enc = (o) => b64urlEncode(JSON.stringify(o));
-  const input = enc(header) + "." + enc(payload);
-  const key = await importPrivateKey(env.GOOGLE_PRIVATE_KEY);
-  const sig = await crypto.subtle.sign(
-    { name: "RSASSA-PKCS1-v1_5" },
-    key,
-    new TextEncoder().encode(input)
-  );
-  return input + "." + b64urlEncode(sig);
+  var filtered = [item];
+  for (var i = 0; i < state.history.length; i++) {
+    if (state.history[i].id !== item.id) filtered.push(state.history[i]);
+  }
+  state.history = filtered.slice(0, 20);
+  try { sessionStorage.setItem("alatool_history", JSON.stringify(state.history)); } catch (e) {}
 }
-
-async function getAccessToken(env) {
-  const res = await fetch(TOKEN_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-      assertion: await createJWT(env),
-    }),
-  });
-  if (!res.ok) throw new Error("Google token error: " + (await res.text()));
-  return (await res.json()).access_token;
-}
-
-/**
- * isTrue — รองรับทั้ง boolean true/false และ string หลายแบบ
- * ใช้กับทั้งค่าจากชีต ("TRUE","1","ใช่") และค่าจาก HTML (true/false)
- */
-function isTrue(v) {
-  if (v === true) return true;
-  if (v === false || v == null) return false;
-  const s = String(v).trim().toUpperCase();
-  return s === "TRUE" || s === "1" || s === "ใช่" || s === "YES" || s === "✓";
-}
-
-/** Normalize memberId — ตัด .0 ที่ Google Sheets เติมให้ตัวเลข */
-function normId(s) {
-  return String(s == null ? "" : s).replace(/\.0+$/, "").trim();
-}
-
-/** เวลาปัจจุบันในรูปแบบไทย (YYYY-MM-DD HH:mm:ss) */
-function thaiNow() {
-  const d = new Date();
-  const t = new Date(d.getTime() + 7 * 60 * 60 * 1000);
-  return t.toISOString().slice(0, 19).replace("T", " ");
-}
-
-/* ========== Parse row & Sheets ========== */
-function parseRowToData(row) {
-  if (!row || row.length < 1) return null;
-  // Pad row ให้ครบ 25 คอลัมน์ (A–Y) รองรับแถวใหม่ที่ยังไม่มี step
-  const r = row.slice();
-  while (r.length < 25) r.push("");
-
-  const memberId = String(r[0] || "").trim();
-  if (!memberId) return null;
-
-  let times = {};
-  try { if (r[23]) times = JSON.parse(String(r[23])); } catch (_) {}
-
-  let highestIdx = -1;
-  STEPS.forEach((step, i) => { if (isTrue(r[step.idx])) highestIdx = i; });
-
-  const currentStep = highestIdx >= 0 ? STEPS[highestIdx] : null;
-  const nextStep = highestIdx + 1 < STEPS.length ? STEPS[highestIdx + 1] : null;
-  const statusCode = currentStep ? currentStep.code : "รอดำเนินการ";
-  const currentPhase = currentStep ? currentStep.phase : "egypt";
-
-  return {
-    member_id: memberId,
-    full_name: r[1] || "",
-    document_type: r[2] || "",
-    document_no: r[3] || "",
-    whatsapp_phone: r[4] || "",
-    line_id: r[24] || "",           // Y
-    intl_carrier: r[5] || "",
-    intl_tracking_no: r[6] || "",
-    domestic_carrier: r[7] || "",
-    domestic_tracking_no: r[8] || "",
-    delivery_address: r[9] || "",
-    eta: r[10] || "",
-    note: r[11] || "",
-    updated_at: r[12] || "",
-    status_code: statusCode,
-    status_detail: currentStep
-      ? (nextStep
-          ? "เสร็จขั้น: " + currentStep.code + " · ต่อไป: " + nextStep.code
-          : "ครบทุกขั้นตอนแล้ว")
-      : "รอดำเนินการ",
-    current_phase: currentPhase,
-    current_phase_label: PHASE_LABEL[currentPhase] || "",
-    completed_count: highestIdx + 1,
-    total_steps: STEPS.length,
-    is_complete: highestIdx === STEPS.length - 1,
-    next_step: nextStep ? nextStep.code : null,
-    timeline: STEPS.map((step, i) => ({
-      order: i + 1,
-      status: step.code,
-      phase: step.phase,
-      done: i <= highestIdx,
-      current: i === highestIdx,
-      time: times[String(i + 1)] || "",
-    })),
-  };
-}
-
-async function fetchTracking(env, memberId) {
-  const token = await getAccessToken(env);
-  const range = encodeURIComponent("รายการติดตาม!A2:Y1000");
-  const url = `${SHEETS_API}/${env.SPREADSHEET_ID}/values/${range}?majorDimension=ROWS`;
-  const res = await fetch(url, { headers: { Authorization: "Bearer " + token } });
-  if (!res.ok) throw new Error("Sheets API " + res.status + ": " + (await res.text()));
-  const rows = (await res.json()).values || [];
-  const target = normId(memberId);
-  const row = rows.find((r) => normId(r[0]) === target);
-  return row ? parseRowToData(row) : null;
-}
-
-/* ========== Sheet helpers ========== */
-async function ensureSheetExists(spreadsheetId, sheetName, accessToken) {
-  const metaRes = await fetch(
-    `${SHEETS_API}/${spreadsheetId}?fields=sheets.properties.title`,
-    { headers: { Authorization: `Bearer ${accessToken}` } }
-  );
-  if (!metaRes.ok) throw new Error(`Cannot read spreadsheet: ${await metaRes.text()}`);
-  const exists = (await metaRes.json()).sheets?.some((s) => s.properties.title === sheetName);
-
-  if (!exists) {
-    await fetch(`${SHEETS_API}/${spreadsheetId}:batchUpdate`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ requests: [{ addSheet: { properties: { title: sheetName } } }] }),
+function renderHistory() {
+  var el = $("historyList");
+  if (!state.history.length) {
+    el.innerHTML = '<div class="empty-state"><span class="emoji">📭</span>ยังไม่มีประวัติ</div>';
+    return;
+  }
+  var html = "";
+  for (var i = 0; i < state.history.length; i++) {
+    var h = state.history[i];
+    html += '<div class="info-row history-item" data-id="' + esc(h.id) + '" style="cursor:pointer;">' +
+      '<div class="k" style="text-align:left;flex:1;">' +
+      '<div style="font-weight:800;color:var(--text);">' + esc(h.id) + ' — ' + esc(h.name || "-") + '</div>' +
+      '<div style="font-size:.74rem;margin-top:2px;">' + esc(h.doc || "") + ' · ' + esc(h.progress) + ' ขั้น</div></div>' +
+      '<div class="v"><span class="badge ' + (STATUS_BADGE_CLASS[h.status_code] || "") + '" style="font-size:.65rem;">' + esc(h.status || "-") + '</span>' +
+      '<div class="muted" style="font-size:.68rem;margin-top:4px;">' + esc(h.time) + '</div></div></div>';
+  }
+  el.innerHTML = html;
+  var items = el.querySelectorAll(".history-item");
+  for (var k = 0; k < items.length; k++) {
+    items[k].addEventListener("click", function() {
+      fillId(this.getAttribute("data-id"));
+      switchTab("track", document.querySelector('[data-tab="track"]'));
     });
-    // Header ครบ 27 คอลัมน์ (A–AA) รวม Facebook
-    const header = [
-      "Timestamp", "Ref",
-      "ชื่อ-สกุล (อารบิก)", "ชื่อ-สกุล (ไทย)", "ชื่อ-สกุล (อังกฤษ)", "ชื่อบิดา",
-      "คณะ", "ปีที่จบ (พ.ศ.)",
-      "รหัสปี 1", "ปีการศึกษา 1", "รหัสปี 2", "ปีการศึกษา 2",
-      "รหัสปี 3", "ปีการศึกษา 3", "รหัสปี 4", "ปีการศึกษา 4",
-      "ซ้ำชั้น", "ชื่อผู้รับ", "ที่อยู่", "เบอร์โทร", "ลิงก์ไฟล์",
-      "Consent PDPA", "Consent Truth", "Consent Terms",
-      "WhatsApp", "Line ID", "Facebook",
-    ];
-    await fetch(
-      `${SHEETS_API}/${spreadsheetId}/values/${encodeURIComponent(sheetName)}!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
-      {
-        method: "POST",
-        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ values: [header] }),
-      }
-    );
   }
 }
-
-/** Append แถวลงชีต — ใช้ RAW เพื่อไม่ให้ Sheets ตีความตัวเลข */
-async function appendToSheet(spreadsheetId, sheetName, row, accessToken) {
-  const res = await fetch(
-    `${SHEETS_API}/${spreadsheetId}/values/${encodeURIComponent(sheetName)}!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
-    {
-      method: "POST",
-      headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ values: [row] }),
-    }
-  );
-  if (!res.ok) throw new Error(`Sheet append failed: ${await res.text()}`);
+function clearHistory() {
+  if (!confirm("ล้างประวัติทั้งหมด?")) return;
+  state.history = [];
+  try { sessionStorage.removeItem("alatool_history"); } catch (e) {}
+  renderHistory();
 }
 
-/* ========== Ensure "ไอดีไลน์" column Y in รายการติดตาม ========== */
-async function ensureLineIdColumn(env, accessToken) {
-  try {
-    const range = encodeURIComponent("รายการติดตาม!Y1");
-    const res = await fetch(`${SHEETS_API}/${env.SPREADSHEET_ID}/values/${range}`, {
-      headers: { Authorization: "Bearer " + accessToken },
-    });
-    const data = await res.json();
-    const current = (data.values?.[0]?.[0] || "").trim();
-    if (current === "ไอดีไลน์") return;
-    await fetch(
-      `${SHEETS_API}/${env.SPREADSHEET_ID}/values/${range}?valueInputOption=RAW`,
-      {
-        method: "PUT",
-        headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" },
-        body: JSON.stringify({ values: [["ไอดีไลน์"]] }),
-      }
-    );
-  } catch (e) {
-    console.error("ensureLineIdColumn error:", e);
+/* =============== TABS =============== */
+function switchTab(tab, btn) {
+  var pages = document.querySelectorAll(".page");
+  for (var i = 0; i < pages.length; i++) pages[i].classList.remove("active");
+  var page = $("page-" + tab);
+  if (page) page.classList.add("active");
+
+  var navs = document.querySelectorAll(".nav-item");
+  for (var j = 0; j < navs.length; j++) navs[j].classList.remove("active");
+  if (btn) btn.classList.add("active");
+
+  if (tab === "history") renderHistory();
+}
+
+/* =============== INIT =============== */
+function init() {
+  state.browser = detectBrowser();
+  renderBrowserInfo();
+  showInAppBanner();
+
+  if (!state.browser.hasFetch || !state.browser.hasPromise) {
+    showError("เบราว์เซอร์เก่าเกินไป — กรุณาใช้ Chrome, Firefox, Safari เวอร์ชันใหม่");
+    return;
   }
+
+  startTurnstile();
+  startGoogle();
+  callHealth();
+  renderHistory();
+  updateProfileUI();
 }
 
-/* ========== Append new row to รายการติดตาม (ไม่ทับของเดิม) ========== */
-async function appendToTracking(env, fields, ref, accessToken) {
-  const fullAddress = [
-    fields.address || "",
-    "ต." + (fields.subdistrict || ""),
-    "อ." + (fields.district || ""),
-    "จ." + (fields.province || ""),
-    fields.zipcode || "",
-  ]
-    .join(" ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  const now = thaiNow();
-
-  // สร้าง row 25 คอลัมน์ (A–Y) — ช่องที่เหลือเว้นว่างให้แอดมินเติมเอง
-  const row = new Array(25).fill("");
-  row[0]  = ref;                          // A: รหัสสมาชิก ← Ref
-  row[1]  = fields.th_name || "";         // B: ชื่อ-นามสกุล ← ชื่อไทย
-  // C (ประเภทเอกสาร), D (เลขที่เอกสาร) → ว่าง
-  row[4]  = fields.whatsapp_phone || "";  // E: เบอร์ WhatsApp
-  // F–I (ขนส่ง/เลขพัสดุ) → ว่าง
-  row[9]  = fullAddress;                  // J: ที่อยู่จัดส่ง
-  // K (ETA), L (หมายเหตุ) → ว่าง
-  row[12] = now;                          // M: อัปเดตล่าสุด ← Timestamp
-  // N–W (steps 1–10) → ว่าง (ยังไม่ติ๊ก)
-  // X (JSON timestamps) → ว่าง
-  row[24] = fields.line_id || "";         // Y: ไอดีไลน์
-
-  const url = `${SHEETS_API}/${env.SPREADSHEET_ID}/values/${encodeURIComponent(
-    "รายการติดตาม"
-  )}!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`;
-
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ values: [row] }),
-  });
-  if (!res.ok) throw new Error(`Tracking append failed: ${await res.text()}`);
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init);
+} else {
+  init();
 }
-
-/* ========== Turnstile ========== */
-async function verifyTurnstile(env, token, ip) {
-  if (!token) return { success: false, error: "missing-token" };
-  const form = new FormData();
-  form.append("secret", env.TURNSTILE_SECRET_KEY);
-  form.append("response", token);
-  if (ip) form.append("remoteip", ip);
-  return await (await fetch(TURNSTILE_VERIFY, { method: "POST", body: form })).json();
-}
-
-/* ========== Mock (สำหรับ dev) ========== */
-function getMock(memberId) {
-  if (memberId === "6501112222") {
-    return {
-      member_id: "6501112222",
-      full_name: "นายอาลี มะห์มูด",
-      document_type: "ใบรับรองผลการศึกษา",
-      status_code: "ตามลายเซ็น/ประทับตรา",
-      completed_count: 2,
-      total_steps: 10,
-    };
-  }
-  return null;
-}
-
-/* ========== JSON response helper ========== */
-function json(obj, status, extra) {
-  return new Response(JSON.stringify(obj), {
-    status: status || 200,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
-      ...(extra || {}),
-    },
-  });
-}
-
-/* ============================================================
-   MAIN HANDLER
-   ============================================================ */
-export default {
-  async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    const method = request.method;
-
-    /* ---- CORS preflight ---- */
-    if (method === "OPTIONS") {
-      return new Response(null, {
-        status: 204,
-        headers: {
-          "Access-Control-Allow-Origin": "*",
-          "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type",
-          "Access-Control-Max-Age": "86400",
-        },
-      });
-    }
-
-    /* ---- Health check ---- */
-    if (url.pathname === "/health") {
-      return json({ ok: true, version: "7.3 (Sheets + Tracking)", time: new Date().toISOString() });
-    }
-
-    /* ---- POST /api/track ---- */
-    if (url.pathname === "/api/track" && method === "POST") {
-      try {
-        const body = await request.json();
-        const memberId = String(body.memberId || "").trim();
-        if (!memberId) return json({ error: "กรุณาระบุรหัสสมาชิก" }, 400);
-
-        if (env.MOCK_MODE === "true") {
-          const data = getMock(memberId);
-          return data
-            ? json({ mock: true, data }, 200)
-            : json({ error: "ไม่พบรหัสสมาชิกนี้ (โหมดจำลอง)" }, 404);
-        }
-
-        const ts = await verifyTurnstile(
-          env,
-          body.turnstileToken,
-          request.headers.get("CF-Connecting-IP")
-        );
-        if (!ts.success) return json({ error: "การยืนยัน Turnstile ไม่ผ่าน", detail: ts }, 401);
-
-        const data = await fetchTracking(env, memberId);
-        if (!data) return json({ error: "ไม่พบข้อมูลสำหรับรหัสสมาชิกนี้" }, 404);
-        return json({ mock: false, data }, 200);
-      } catch (e) {
-        return json({ error: "ข้อผิดพลาด: " + e.message }, 500);
-      }
-    }
-
-    /* ---- POST /api/form-submit ---- */
-    if (url.pathname === "/api/form-submit" && method === "POST") {
-      try {
-        const body = await request.json();
-        const fields = body.fields;
-        const files  = body.files;
-        const ref    = body.ref;
-
-        if (!fields || !files || !ref) {
-          return json({ ok: false, error: "ข้อมูลไม่ครบถ้วน" }, 400);
-        }
-
-        // ฟิลด์ที่บังคับ (facebook_name ไม่บังคับ)
-        const required = [
-          "ar_name", "th_name", "en_name", "father_en",
-          "whatsapp_phone", "line_id",
-          "faculty", "grad_year",
-          "receiver", "address", "subdistrict", "district", "province", "zipcode", "phone",
-        ];
-        for (const k of required) {
-          if (!fields[k]) return json({ ok: false, error: `ฟิลด์ ${k} ว่าง` }, 400);
-        }
-
-        const accessToken = await getAccessToken(env);
-
-        /* ===== 1) บันทึกหลักลง FormSubmissions ===== */
-        const fileLinks = Object.keys(files)
-          .map((k) => `${k}: ${files[k]}`)
-          .join("\n");
-        const consent = (v) => (isTrue(v) ? "TRUE" : "FALSE");
-
-        const formRow = [
-          new Date().toISOString(),                        // A: Timestamp
-          ref,                                             // B: Ref
-          fields.ar_name || "",                            // C
-          fields.th_name || "",                            // D
-          fields.en_name || "",                            // E
-          fields.father_en || "",                          // F
-          fields.faculty || "",                            // G
-          fields.grad_year || "",                          // H
-          fields.sid1 || "",                               // I
-          fields.y1 || "",                                 // J
-          fields.sid2 || "",                               // K
-          fields.y2 || "",                                 // L
-          fields.sid3 || "",                               // M
-          fields.y3 || "",                                 // N
-          fields.sid4 || "",                               // O
-          fields.y4 || "",                                 // P
-          fields.repeat_note || "",                        // Q
-          fields.receiver || "",                           // R
-          `${fields.address || ""} ต.${fields.subdistrict || ""} อ.${fields.district || ""} จ.${fields.province || ""} ${fields.zipcode || ""}`.trim(), // S
-          fields.phone || "",                              // T
-          fileLinks,                                       // U
-          consent(fields.consent_pdpa),                    // V
-          consent(fields.consent_truth),                   // W
-          consent(fields.consent_terms),                   // X
-          fields.whatsapp_phone || "",                     // Y
-          fields.line_id || "",                            // Z
-          fields.facebook_name || "",                      // AA ✅ NEW
-        ];
-
-        await ensureSheetExists(env.SPREADSHEET_ID, "FormSubmissions", accessToken);
-        await appendToSheet(env.SPREADSHEET_ID, "FormSubmissions", formRow, accessToken);
-
-        /* ===== 2) Append แถวใหม่ลง รายการติดตาม (secondary) ===== */
-        let trackingSynced = true;
-        try {
-          await ensureLineIdColumn(env, accessToken);
-          await appendToTracking(env, fields, ref, accessToken);
-        } catch (e) {
-          trackingSynced = false;
-          console.error("Tracking append warning:", e);
-        }
-
-        return json(
-          {
-            ok: true,
-            ref,
-            message: trackingSynced
-              ? "บันทึกข้อมูลสำเร็จ"
-              : "บันทึกหลักสำเร็จ (tracking มีปัญหา)",
-            tracking_synced: trackingSynced,
-          },
-          200
-        );
-      } catch (e) {
-        return json({ ok: false, error: `ประมวลผลไม่สำเร็จ: ${e.message}` }, 500);
-      }
-    }
-
-    /* ---- 404 ---- */
-    return json({ error: "Not Found" }, 404);
-  },
-};
+</script>
+</body>
+</html>
