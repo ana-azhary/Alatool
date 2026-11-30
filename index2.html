@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f6fbf">
 <title>ALATOOL EXPRESS — แบบฟอร์มรับข้อมูลผู้ใช้บริการ</title>
+
+<!-- ✅ เพิ่ม Supabase SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
   :root {
     --primary: #0f6fbf;
@@ -888,7 +892,6 @@
     z-index: 60;
   }
 
-  /* 🏠 ปุ่มกลับหน้าหลัก (ติดตลอดทุก step) */
   .btn-home {
     flex: 0 0 auto;
     width: 52px;
@@ -970,7 +973,6 @@
   }
   .btn-submit:hover { background: linear-gradient(135deg, var(--success-deep), var(--primary-dark)); }
 
-  /* จอเล็ก — ย่อปุ่ม home นิดหน่อย */
   @media (max-width: 360px) {
     .btn-home { width: 48px; height: 48px; }
     .btn-home svg { width: 20px; height: 20px; }
@@ -1050,7 +1052,6 @@
       <div class="alatool">ALATOOL</div>
       <div class="express">EXPRESS</div>
     </div>
-    <!-- 🏠 ปุ่มกลับหน้าหลัก (header) -->
     <a href="./index.html" class="header-back">
       <svg viewBox="0 0 24 24">
         <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
@@ -1457,7 +1458,6 @@
 </main>
 
 <div class="actions-bar" id="actionsBar">
-  <!-- 🏠 ปุ่มกลับหน้าหลัก (ติดตลอดทุก step) -->
   <a href="./index.html" class="btn-home" aria-label="กลับหน้าหลัก" title="กลับหน้าหลัก">
     <svg viewBox="0 0 24 24">
       <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
@@ -1475,10 +1475,17 @@
 <div class="toast" id="toast"></div>
 
 <script>
-var CONFIG = {
-  API_BASE: "https://alatool2027.bangcairot.workers.dev",
-  MAX_FILE_MB: 5
-};
+/* =============================================================
+   ⚙️ ตั้งค่า Supabase และ Worker API ของคุณที่นี่
+   ============================================================= */
+var SUPABASE_URL = "https://hnimtuvkwqkpusjnauqd.supabase.co";
+var SUPABASE_ANON_KEY = "sb_publishable_6mxz1RVlqX1mRQeM1OFrHQ_F38La_S-";
+var API_BASE = "https://alatool2027.bangcairot.workers.dev";
+var MAX_FILE_MB = 5;
+
+// เริ่มต้นการเชื่อมต่อ Supabase
+var supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+/* ============================================================= */
 
 var TOTAL_STEPS = 5;
 var currentStep = 1;
@@ -1710,8 +1717,8 @@ function buildUploads() {
 
 function handleFile(file, uploadId) {
   if (!file) return;
-  if (file.size > CONFIG.MAX_FILE_MB * 1024 * 1024) {
-    showToast('ไฟล์ใหญ่เกิน ' + CONFIG.MAX_FILE_MB + 'MB', 'error');
+  if (file.size > MAX_FILE_MB * 1024 * 1024) {
+    showToast('ไฟล์ใหญ่เกิน ' + MAX_FILE_MB + 'MB', 'error');
     return;
   }
   filesData[uploadId] = file;
@@ -1785,46 +1792,63 @@ function renderReview() {
   $('reviewContent').innerHTML = html;
 }
 
-function submitForm() {
+async function submitForm() {
   var btn = $('btnNext');
   btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span> กำลังส่งข้อมูล...';
-
+  btn.innerHTML = '<span class="spinner"></span> กำลังอัปโหลดไฟล์...';
   collectAllFields();
 
-  var fd = new FormData();
-  $$('[data-field]').forEach(function(el) {
-    fd.append(el.id, (el.value || '').trim());
-  });
-  fd.append('consent_pdpa', $('consent_pdpa').checked ? '1' : '0');
-  fd.append('consent_truth', $('consent_truth').checked ? '1' : '0');
-  fd.append('consent_terms', $('consent_terms').checked ? '1' : '0');
+  var ref = 'AL-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+  var fileUrls = {};
 
-  Object.keys(filesData).forEach(function(k) {
-    fd.append('file_' + k, filesData[k]);
-  });
+  try {
+    // 1. อัปโหลดไฟล์ขึ้น Supabase
+    for (var key in filesData) {
+      var file = filesData[key];
+      var fileExt = file.name.split('.').pop();
+      var fileName = ref + '_' + key + '_' + Date.now() + '.' + fileExt;
+      
+      var uploadRes = await supabaseClient.storage
+        .from('documents')
+        .upload(fileName, file);
 
-  fetch(CONFIG.API_BASE.replace(/\/+$/, '') + '/api/form-submit', {
-    method: 'POST',
-    body: fd
-  })
-    .then(function(res) {
-      return res.json().then(function(j) { return { ok: res.ok, status: res.status, json: j }; });
-    })
-    .then(function(r) {
-      if (!r.ok || !r.json.ok) {
-        throw new Error(r.json.error || 'ส่งข้อมูลไม่สำเร็จ');
-      }
-      var ref = r.json.ref || ('AL-' + Date.now().toString(36).toUpperCase());
-      $('refNumber').textContent = ref;
-      try { localStorage.removeItem('alatool_form_draft'); } catch (e) {}
-      showStep('success');
-    })
-    .catch(function(e) {
-      showToast('เกิดข้อผิดพลาด: ' + e.message, 'error');
-      btn.disabled = false;
-      btn.innerHTML = 'ยืนยันและส่งข้อมูล <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>';
+      if (uploadRes.error) throw new Error('อัปโหลดไฟล์ล้มเหลว: ' + uploadRes.error.message);
+
+      var urlRes = supabaseClient.storage
+        .from('documents')
+        .getPublicUrl(fileName);
+      
+      fileUrls[key] = urlRes.data.publicUrl;
+    }
+
+    // 2. ส่งข้อมูล (ข้อความ + ลิงก์ไฟล์) ไปให้ Cloudflare Worker
+    btn.innerHTML = '<span class="spinner"></span> กำลังบันทึกข้อมูล...';
+
+    var payload = {
+      ref: ref,
+      fields: formData,
+      files: fileUrls
+    };
+
+    var res = await fetch(API_BASE.replace(/\/+$/, '') + '/api/form-submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
     });
+
+    var resData = await res.json();
+    if (!res.ok || !resData.ok) throw new Error(resData.error || 'บันทึกข้อมูลไม่สำเร็จ');
+
+    // 3. สำเร็จ
+    $('refNumber').textContent = ref;
+    try { localStorage.removeItem('alatool_form_draft'); } catch (e) {}
+    showStep('success');
+
+  } catch (err) {
+    showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+    btn.disabled = false;
+    btn.innerHTML = 'ยืนยันและส่งข้อมูล <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>';
+  }
 }
 
 function saveDraft() {
