@@ -84,8 +84,6 @@
   .year-group .year-label .badge{background:var(--primary);color:#fff;font-size:10px;padding:2px 7px;border-radius:6px;letter-spacing:.5px;}
   .year-group .row-2{gap:8px;}
   .year-group .input-wrap input{height:42px;font-size:13px;}
-
-  /* Upload */
   .upload-item{background:#fbfcfe;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:10px;transition:all .2s;}
   .upload-item:last-child{margin-bottom:0;}
   .upload-item.dropping{border-color:var(--primary);background:var(--primary-glow);}
@@ -110,8 +108,6 @@
   .file-chip .chip-icon{width:20px;height:20px;background:var(--success);border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;flex-shrink:0;}
   .file-chip .chip-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;}
   .file-chip .chip-remove{background:none;border:none;color:var(--danger);cursor:pointer;font-size:16px;padding:0 4px;line-height:1;flex-shrink:0;}
-
-  /* Consent */
   .consent-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:var(--radius-sm);padding:14px;margin-bottom:12px;}
   .consent-item{display:flex;align-items:flex-start;gap:10px;font-size:12.5px;line-height:1.55;color:#1e40af;cursor:pointer;}
   .consent-item + .consent-item{margin-top:12px;padding-top:12px;border-top:1px dashed #bfdbfe;}
@@ -119,20 +115,14 @@
   .consent-item input[type="checkbox"]:checked{background:var(--primary);border-color:var(--primary);}
   .consent-item input[type="checkbox"]:checked::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:900;}
   .consent-item .consent-text strong{color:var(--primary-dark);}
-
-  /* Optional notice */
   .optional-notice{display:flex;gap:10px;background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1px solid #93c5fd;border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;font-size:12.5px;line-height:1.55;color:#1e40af;}
   .optional-icon{font-size:1.4rem;flex-shrink:0;line-height:1;}
   .optional-text strong{display:block;color:#1e3a8a;font-weight:800;margin-bottom:3px;}
-
-  /* Security */
   .security-notice{display:flex;align-items:flex-start;gap:10px;background:linear-gradient(135deg,#f0fdf4,#ecfdf5);border:1px solid #bbf7d0;border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:16px;}
   .security-notice .icon{width:32px;height:32px;background:var(--success);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
   .security-notice .icon svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.2;}
   .security-notice .text{font-size:12px;line-height:1.55;color:#166534;}
   .security-notice .text strong{color:#14532d;display:block;margin-bottom:2px;font-size:12.5px;}
-
-  /* Review */
   .review-block{background:var(--border-soft);border-radius:var(--radius-sm);padding:14px;margin-bottom:12px;}
   .review-block h4{font-size:12px;font-weight:800;color:var(--text-mute);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
   .review-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--border);}
@@ -144,16 +134,12 @@
   .price-box-final .value{font-size:26px;font-weight:800;color:#fff;letter-spacing:-.5px;}
   .price-box-final .value small{font-size:14px;color:rgba(255,255,255,.9);font-weight:600;}
   .price-box-final .badge{background:rgba(255,255,255,.22);color:#fff;border:1.5px solid rgba(255,255,255,.4);font-size:10.5px;font-weight:800;padding:6px 10px;border-radius:100px;letter-spacing:.3px;white-space:nowrap;}
-
-  /* Success */
   .success-screen{text-align:center;padding:30px 10px;animation:fadeUp .5s ease;}
   .success-check{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--success),var(--primary));margin:0 auto 18px;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 32px rgba(16,185,129,.3);animation:popCheck .5s cubic-bezier(.5,1.7,.5,1);}
   .success-check svg{width:40px;height:40px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}
   @keyframes popCheck{0%{transform:scale(0);}100%{transform:scale(1);}}
   .success-screen h2{font-size:22px;font-weight:800;margin-bottom:8px;color:var(--primary-dark);}
   .success-screen p{font-size:13.5px;color:var(--text-mute);line-height:1.65;margin-bottom:22px;}
-
-  /* Ref box + copy */
   .ref-box{background:#eff6ff;border:2px dashed var(--primary);border-radius:var(--radius-sm);padding:16px;margin-bottom:14px;}
   .ref-box .ref-label{font-size:11px;color:var(--primary-dark);letter-spacing:1px;margin-bottom:10px;font-weight:700;text-transform:uppercase;text-align:center;}
   .ref-box .ref-value{font-family:'Courier New',monospace;font-size:clamp(16px,5vw,22px);font-weight:800;color:var(--primary-dark);letter-spacing:1.5px;word-break:break-all;text-align:center;line-height:1.3;margin-bottom:12px;}
@@ -162,23 +148,18 @@
   .copy-btn-full:active{transform:scale(.97);}
   .copy-btn-full.copied{background:var(--success);box-shadow:0 4px 12px rgba(16,185,129,.3);}
   .copy-btn-full svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
-
-  /* Ref importance */
   .ref-importance{background:linear-gradient(135deg,#fef3c7,#fde68a);border:1.5px solid #f59e0b;border-radius:var(--radius-sm);padding:14px;margin-bottom:18px;text-align:left;}
   .ref-importance-title{font-size:13px;font-weight:800;color:#78350f;margin-bottom:10px;}
   .ref-importance-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;}
   .ref-importance-list li{display:flex;gap:8px;font-size:12.5px;color:#78350f;line-height:1.5;}
   .ref-check{width:18px;height:18px;background:#f59e0b;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;flex-shrink:0;margin-top:1px;}
   .ref-importance-list strong{color:#7c2d12;}
-
   .slogan-footer{font-size:14px;font-style:italic;color:var(--primary-dark);font-weight:700;padding:18px;line-height:1.6;border-top:1px solid var(--border);margin-top:12px;}
   .slogan-footer span{color:var(--primary);}
   .success-actions{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
   .btn-success-link{display:inline-flex;align-items:center;justify-content:center;padding:14px;border-radius:13px;font-size:14px;font-weight:800;text-decoration:none;gap:8px;font-family:inherit;}
   .btn-success-primary{background:var(--primary);color:#fff;box-shadow:0 6px 16px rgba(15,111,191,.3);}
   .btn-success-outline{background:#fff;color:var(--primary);border:1.5px solid var(--primary);}
-
-  /* Actions bar */
   .actions-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--border);padding:12px 16px calc(12px + var(--safe-bottom));display:flex;gap:8px;z-index:60;}
   .btn-home{flex:0 0 auto;width:52px;height:52px;border:1.5px solid var(--border);background:#fff;color:var(--primary);border-radius:13px;display:flex;align-items:center;justify-content:center;text-decoration:none;transition:all .15s;flex-shrink:0;}
   .btn-home:hover{background:var(--border-soft);}
@@ -198,8 +179,6 @@
   .btn-submit{background:linear-gradient(135deg,var(--success),var(--primary));box-shadow:0 6px 18px rgba(16,185,129,.35);}
   .btn-submit:hover{background:linear-gradient(135deg,var(--success-deep),var(--primary-dark));}
   @media(max-width:360px){.btn-home{width:48px;height:48px;}.btn-home svg{width:20px;height:20px;}.btn-back{min-width:76px;font-size:13px;}.btn-next{font-size:14px;}}
-
-  /* Toast + Autosave */
   .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--primary-dark);color:#fff;padding:11px 20px;border-radius:100px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:all .3s;z-index:100;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.15);line-height:1.4;}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
   .toast.error{background:var(--danger);}
@@ -225,7 +204,8 @@
       <div class="alatool">ALATOOL</div>
       <div class="express">EXPRESS</div>
     </div>
-    <a href="./index1.html" class="header-back">
+    <!-- ✅ FIX: index1.html → index.html -->
+    <a href="./index.html" class="header-back">
       <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
       หน้าหลัก
     </a>
@@ -253,7 +233,6 @@
 
 <main class="app-main">
 
-  <!-- STEP 1 -->
   <section class="step-panel active" data-step="1">
     <div class="section-title"><span class="num">1</span> ข้อมูลชื่อ-สกุล & ช่องทางติดต่อ</div>
     <div class="section-sub">กรุณากรอกให้ตรงกับพาสปอร์ตทุกช่อง เพื่อความถูกต้องของเอกสาร</div>
@@ -303,7 +282,6 @@
     </div>
   </section>
 
-  <!-- STEP 2 -->
   <section class="step-panel" data-step="2">
     <div class="section-title"><span class="num">2</span> ข้อมูลการศึกษา</div>
     <div class="section-sub">กรอกข้อมูลคณะ ปีที่จบ และรหัสนักศึกษาแต่ละปีให้ครบ</div>
@@ -356,7 +334,6 @@
     </div>
   </section>
 
-  <!-- STEP 3 -->
   <section class="step-panel" data-step="3">
     <div class="section-title"><span class="num">3</span> ข้อมูลจัดส่ง</div>
     <div class="section-sub">ที่อยู่สำหรับจัดส่งเอกสารถึงบ้านท่านในประเทศไทย</div>
@@ -392,12 +369,9 @@
     </div>
   </section>
 
-  <!-- STEP 4 -->
   <section class="step-panel" data-step="4">
     <div class="section-title"><span class="num">4</span> เอกสารแนบ</div>
     <div class="section-sub">แนบเอกสาร 7 รายการ (ไม่บังคับ — อัปโหลดภายหลังได้)</div>
-
-    <!-- Optional notice -->
     <div class="optional-notice">
       <div class="optional-icon">ℹ️</div>
       <div class="optional-text">
@@ -406,9 +380,7 @@
         แล้วคัดลอกไปอัปโหลดไฟล์ภายหลังได้ที่ <strong>"หน้าโปรไฟล์ → แก้ไขข้อมูลของฉัน"</strong>
       </div>
     </div>
-
     <div class="card" id="uploadContainer"></div>
-
     <div class="consent-box">
       <label class="consent-item">
         <input type="checkbox" id="consent_pdpa" data-consent>
@@ -423,7 +395,6 @@
         <span class="consent-text"><strong>ข้าพเจ้ายอมรับเงื่อนไขการให้บริการ</strong>ราคา 6,500 บาท (รวมทุกอย่าง ไม่มีบวกเพิ่ม) และรับทราบระยะเวลาดำเนินการ</span>
       </label>
     </div>
-
     <div class="price-box-final">
       <div>
         <div class="label">ค่าบริการรวมทั้งสิ้น</div>
@@ -433,7 +404,6 @@
     </div>
   </section>
 
-  <!-- STEP 5 -->
   <section class="step-panel" data-step="5">
     <div class="section-title"><span class="num">✓</span> ตรวจสอบข้อมูล</div>
     <div class="section-sub">โปรดตรวจสอบความถูกต้องก่อนยืนยันการส่งข้อมูล</div>
@@ -444,14 +414,11 @@
     </div>
   </section>
 
-  <!-- SUCCESS -->
   <section class="step-panel" data-step="success">
     <div class="success-screen">
       <div class="success-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
       <h2>ส่งข้อมูลสำเร็จแล้ว!</h2>
       <p>ทีมงาน ALATOOL EXPRESS ได้รับข้อมูลของท่านเรียบร้อย<br>เราจะติดต่อกลับภายใน <strong>24 ชั่วโมง</strong></p>
-
-      <!-- Ref box with copy button -->
       <div class="ref-box">
         <div class="ref-label">หมายเลขอ้างอิงของท่าน</div>
         <div class="ref-value" id="refNumber">AL-000000</div>
@@ -460,8 +427,6 @@
           คัดลอกเลขอ้างอิง
         </button>
       </div>
-
-      <!-- Importance explanation -->
       <div class="ref-importance">
         <div class="ref-importance-title">💡 ทำไมต้องเก็บเลขอ้างอิง?</div>
         <ul class="ref-importance-list">
@@ -470,18 +435,18 @@
           <li><span class="ref-check">✓</span><span><strong>อัปโหลดไฟล์เพิ่มเติม</strong> — ส่งไฟล์ภายหลังได้ทุกเมื่อ</span></li>
         </ul>
       </div>
-
       <div class="slogan-footer">
         <span>"</span> ชาฮาดะห์ถึงมือท่าน<br>คือความสุขของเรา <span>"</span>
         <div style="font-size:11.5px;color:var(--text-mute);font-style:normal;margin-top:8px;font-weight:600;">— ทีมงาน ALATOOL EXPRESS</div>
       </div>
-
       <div class="success-actions">
-        <a href="./index1.html" class="btn-success-link btn-success-primary">
+        <!-- ✅ FIX: index1.html → index.html -->
+        <a href="./index.html" class="btn-success-link btn-success-primary">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
           ไปหน้าติดตามสถานะ
         </a>
-        <a href="./index1.html" class="btn-success-link btn-success-outline">
+        <!-- ✅ FIX: index1.html → index.html -->
+        <a href="./index.html" class="btn-success-link btn-success-outline">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0114 0v1"/></svg>
           ไปหน้าโปรไฟล์ (แก้ไข / อัปโหลดไฟล์)
         </a>
@@ -492,7 +457,8 @@
 </main>
 
 <div class="actions-bar" id="actionsBar">
-  <a href="./index1.html" class="btn-home" aria-label="กลับหน้าหลัก" title="กลับหน้าหลัก">
+  <!-- ✅ FIX: index1.html → index.html -->
+  <a href="./index.html" class="btn-home" aria-label="กลับหน้าหลัก" title="กลับหน้าหลัก">
     <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
   </a>
   <button class="btn-back" id="btnBack" onclick="goBack()" disabled>ย้อนกลับ</button>
@@ -502,7 +468,6 @@
 <div class="toast" id="toast"></div>
 
 <script>
-/* ===== Config ===== */
 var SUPABASE_URL = "https://hnimtuvkwqkpusjnauqd.supabase.co";
 var SUPABASE_ANON_KEY = "sb_publishable_6mxz1RVlqX1mRQeM1OFrHQ_F38La_S-";
 var API_BASE = "https://alatool2027.bangcairot.workers.dev";
@@ -511,11 +476,10 @@ var MAX_FILE_MB = 5;
 var supabaseClient = null;
 try { if (typeof supabase !== "undefined" && supabase.createClient) supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch (e) {}
 
-/* ===== State ===== */
 var TOTAL_STEPS = 5;
 var currentStep = 1;
 var formData = {};
-var filesData = {};  // filesData[u1] = [File, ...]
+var filesData = {};
 var autosaveTimer = null;
 
 var UPLOAD_ITEMS = [
@@ -600,7 +564,6 @@ function validateStep(step) {
     if ($('phone').value.trim().length !== 10) { showError('phone'); ok = false; }
   }
   if (step === 4) {
-    // ✅ ไฟล์ไม่บังคับ — เช็คแค่ consent
     if (!$('consent_pdpa').checked || !$('consent_truth').checked || !$('consent_terms').checked) {
       showToast('กรุณายอมรับเงื่อนไขทั้งหมดก่อนไปขั้นต่อไป', 'error'); ok = false;
     }
@@ -623,7 +586,6 @@ function clearErrors() {
   $$('.input-wrap input.error, .input-wrap textarea.error, .input-wrap select.error').forEach(function(el) { el.classList.remove('error'); });
 }
 
-/* ===== Upload UI ===== */
 function buildUploads() {
   var container = $('uploadContainer');
   var html = '';
@@ -634,9 +596,7 @@ function buildUploads() {
     html +=
       '<div class="upload-item" data-upload-id="' + item.id + '">' +
         '<div class="upload-head">' +
-          '<div class="upload-title">' +
-            '<span class="num-badge">' + item.num + '</span>' + esc(item.title) + countBadge +
-          '</div>' +
+          '<div class="upload-title"><span class="num-badge">' + item.num + '</span>' + esc(item.title) + countBadge + '</div>' +
           '<span class="upload-status">ยังไม่แนบ</span>' +
         '</div>' +
         '<div class="upload-hint">' + esc(item.hint) + (item.sub ? '<span class="sub">▸ ' + esc(item.sub) + '</span>' : '') + '</div>' +
@@ -657,7 +617,6 @@ function buildUploads() {
       e.target.value = '';
     });
   });
-
   UPLOAD_ITEMS.forEach(function(item) { updateUploadUI(item.id); });
 }
 
@@ -683,17 +642,14 @@ function updateUploadUI(uploadId) {
   item.classList.add('has-file');
   if (statusEl) statusEl.textContent = files.length + '/' + maxFiles + ' ไฟล์';
   if (countEl) countEl.textContent = files.length + '/' + maxFiles;
-
   if (maxFiles > 1 && files.length >= maxFiles) { if (uploadBtnLabel) uploadBtnLabel.style.display = 'none'; }
   else { if (uploadBtnLabel) uploadBtnLabel.style.display = ''; }
 
   var chipsHtml = '';
   for (var j = 0; j < files.length; j++) {
-    chipsHtml += '<div class="file-chip show">' +
-      '<div class="chip-icon">✓</div>' +
+    chipsHtml += '<div class="file-chip show"><div class="chip-icon">✓</div>' +
       '<span class="chip-name" title="' + esc(files[j].name) + '">' + esc(truncate(files[j].name, 26)) + '</span>' +
-      '<button type="button" class="chip-remove" onclick="removeFile(\'' + uploadId + '\',' + j + ')">×</button>' +
-      '</div>';
+      '<button type="button" class="chip-remove" onclick="removeFile(\'' + uploadId + '\',' + j + ')">×</button></div>';
   }
   if (chipsEl) chipsEl.innerHTML = chipsHtml;
 }
@@ -703,14 +659,12 @@ function handleFiles(fileList, uploadId) {
   var maxFiles = def.maxFiles || 1;
   var existing = filesData[uploadId] || [];
   var newFiles = [];
-
   for (var i = 0; i < fileList.length; i++) {
     var f = fileList[i];
     if (f.size > MAX_FILE_MB * 1024 * 1024) { showToast('ไฟล์ใหญ่เกิน ' + MAX_FILE_MB + 'MB: ' + truncate(f.name, 20), 'error', 3500); continue; }
     newFiles.push(f);
   }
   if (newFiles.length === 0) return;
-
   var combined;
   if (maxFiles === 1) { combined = [newFiles[0]]; }
   else {
@@ -734,22 +688,18 @@ function removeFile(uploadId, index) {
     if (index < files.length) files.splice(index, 1);
     if (files.length === 0) delete filesData[uploadId];
     else filesData[uploadId] = files;
-  } else {
-    delete filesData[uploadId];
-  }
+  } else { delete filesData[uploadId]; }
   updateUploadUI(uploadId);
   saveDraft();
 }
 
-/* ===== Review ===== */
 function renderReview() {
   collectAllFields();
   var d = formData;
   var reviews = [
     { title:'👤 ชื่อ-สกุล & ช่องทางติดต่อ', rows:[
       ['ภาษาอาหรับ', d.ar_name],['ภาษาไทย', d.th_name],['ภาษาอังกฤษ', d.en_name],
-      ['บิดา (อังกฤษ)', d.father_en],['WhatsApp', d.whatsapp_phone],['Line ID', d.line_id],
-      ['Facebook', d.facebook_name || '—']
+      ['บิดา (อังกฤษ)', d.father_en],['WhatsApp', d.whatsapp_phone],['Line ID', d.line_id],['Facebook', d.facebook_name || '—']
     ]},
     { title:'🎓 การศึกษา', rows:[
       ['คณะ', d.faculty],['ปีที่จบ (พ.ศ.)', d.grad_year],
@@ -773,18 +723,15 @@ function renderReview() {
       return [item.num + '. ' + item.title, status];
     })}
   ];
-
   var html = reviews.map(function(block) {
     return '<div class="review-block"><h4>' + block.title + '</h4>' +
       block.rows.map(function(row) {
         return '<div class="review-row"><span class="k">' + esc(row[0]) + '</span><span class="v">' + esc(String(row[1] || '—')) + '</span></div>';
       }).join('') + '</div>';
   }).join('');
-
   $('reviewContent').innerHTML = html;
 }
 
-/* ===== Submit ===== */
 async function submitForm() {
   var btn = $('btnNext');
   btn.disabled = true;
@@ -794,33 +741,26 @@ async function submitForm() {
   var ref = 'AL-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
   var fileUrls = {};
   var failedFiles = [];
-
-  // Count total files to upload
   var totalFiles = 0;
   for (var k in filesData) if (filesData.hasOwnProperty(k)) totalFiles += (filesData[k] || []).length;
   var uploadedCount = 0;
 
   try {
-    // Upload files (sequential, per-key)
     for (var key in filesData) {
       if (!filesData.hasOwnProperty(key)) continue;
       var files = filesData[key];
       if (!files || !files.length) continue;
-
       var urls = [];
       for (var i = 0; i < files.length; i++) {
         var file = files[i];
         try {
           uploadedCount++;
           btn.innerHTML = '<span class="spinner"></span> กำลังอัปโหลด ' + uploadedCount + '/' + totalFiles + '...';
-
           var ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
           var uniquePart = files.length > 1 ? '_' + i : '';
           var fileName = ref + '_' + key + uniquePart + '_' + Date.now() + '.' + ext;
-
           var uploadRes = await supabaseClient.storage.from('documents').upload(fileName, file);
           if (uploadRes.error) throw new Error('Supabase: ' + uploadRes.error.message);
-
           var urlRes = supabaseClient.storage.from('documents').getPublicUrl(fileName);
           urls.push(urlRes.data.publicUrl);
         } catch (fileErr) {
@@ -831,10 +771,8 @@ async function submitForm() {
       if (urls.length > 0) fileUrls[key] = (urls.length === 1 ? urls[0] : urls);
     }
 
-    // Submit to worker
     btn.innerHTML = '<span class="spinner"></span> กำลังบันทึกข้อมูล...';
     var payload = { ref: ref, fields: formData, files: fileUrls };
-
     var res = await fetch(API_BASE.replace(/\/+$/, '') + '/api/form-submit', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -842,7 +780,6 @@ async function submitForm() {
     var resData = await res.json();
     if (!res.ok || !resData.ok) throw new Error(resData.error || 'บันทึกข้อมูลไม่สำเร็จ');
 
-    // Success
     $('refNumber').textContent = ref;
     try { localStorage.removeItem('alatool_form_draft'); } catch (e) {}
     showStep('success');
@@ -859,7 +796,6 @@ async function submitForm() {
   }
 }
 
-/* ===== Copy ref ===== */
 function copyRef() {
   var ref = ($('refNumber').textContent || '').trim();
   if (!ref || ref === 'AL-000000') { showToast('ยังไม่มีหมายเลขอ้างอิง', 'error'); return; }
@@ -880,7 +816,6 @@ function fallbackCopy(text) {
   document.body.removeChild(ta);
 }
 
-/* ===== Draft ===== */
 function saveDraft() {
   collectAllFields();
   try {
@@ -928,7 +863,6 @@ function attachLiveValidation() {
   $$('[data-consent]').forEach(function(el) { el.addEventListener('change', saveDraftDebounced); });
 }
 function saveDraftDebounced() { clearTimeout(autosaveTimer); autosaveTimer = setTimeout(saveDraft, 800); }
-
 function autoFillFromQuery() {
   var params = new URLSearchParams(location.search);
   var mid = params.get('memberId'); if (!mid) return;
@@ -938,7 +872,6 @@ function autoFillFromQuery() {
   showToast('เติมรหัสสมาชิกให้แล้ว: ' + mid);
 }
 
-/* ===== Init ===== */
 (function init() {
   buildUploads();
   attachLiveValidation();
